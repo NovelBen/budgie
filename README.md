@@ -14,7 +14,8 @@ Pull out your phone, tap the amount, tap a category, and you are done in 2 secon
 - **Voice-to-Expense:** Hands-free expense logging using speech recognition (e.g., tap the mic and say *"Lunch 14 dollars"* or *"Coffee 4.50"*).
 - **Android Haptics:** Subtle tactile vibration on taps for a native app feel.
 - **Installable Android PWA:** Add to your Android home screen from Chrome to run full-screen without an address bar. Works 100% offline via Service Worker.
-- **Real-time Budgeting & Insights:** Visual donut breakdown, monthly safe daily spending pace, and categorized spending bars.
+- **Real-time Budgeting & Insights:** What's left to spend each day, how it's worked out, and spending against each budget.
+- **Recurring:** Subscriptions, bills and paychecks in one place, with monthly and yearly totals.
 - **Savings Pots:** Set money aside each month, see what still needs moving to your real accounts, and send leftovers to a pot.
 - **Google Sheets Auto-Sync (Optional):** Local-first offline queue that automatically pushes every expense to your personal Google Sheet in the background.
 - **Private & Portable:** Export to CSV (Excel/Sheets) or JSON backup at any time with 1 tap.
@@ -73,7 +74,11 @@ Budgie works 100% offline and locally out of the box. If you would like your exp
    - Execute as: `Me`
    - Who has access: `Anyone`
 5. Click **Deploy**, authorize permissions, and copy the Web App URL (ends in `/exec`).
-6. In Budgie, navigate to **Settings > Google Sheets Auto-Sync**, paste your URL, and tap **Save Webhook**!
+6. In Budgie, open **Settings > Google Sheets** and tap **Paste link and connect**.
+
+**Updating the script later:** use **Deploy > Manage deployments > pencil icon > New version**. The URL stays the same, so there is nothing to copy. Settings tells you when an update is needed.
+
+**Adding another device:** tap **Set up another device** in Settings and open that link on the other device.
 
 Every expense you log will now automatically appear in your spreadsheet in real time. If you log expenses while offline, Budgie queues them up and syncs them automatically once your phone reconnects to internet.
 
@@ -83,7 +88,7 @@ Every expense you log will now automatically appear in your spreadsheet in real 
 
 - **Frontend:** Vanilla HTML5, CSS3, ES6+ JavaScript (Zero framework bloat, sub-50ms launch time)
 - **PWA:** Web App Manifest, Cache-first Service Worker, Web Speech API, Navigator Vibration API
-- **Design:** Modern dark OLED aesthetic (`#06090e`), neon emerald accents, glassmorphic cards, responsive mobile container
+- **Design:** Six palettes (Sky, Graphite, Dracula, Nord, Mocha, Clay), each in light and dark
 - **Storage:** Local-first IndexedDB/LocalStorage with Google Apps Script Webhook auto-sync
 
 ---

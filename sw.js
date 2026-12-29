@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budgie-cache-v15';
+const CACHE_NAME = 'budgie-cache-v18';
 const CORE_ASSETS = [
   './',
   './index.html',

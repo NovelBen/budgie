@@ -14,6 +14,18 @@
   // SVG ICON REGISTRY
   // ============================================================================
   const ICONS = {
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+    repeat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+    pot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10M8 4v3M16 4v3"/><path d="M8 7h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z"/><path d="M4.500 13.500h15"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
+    skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7zM19 5v14"/></svg>',
+    backspace: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9.500l-5 5M12 9.500l5 5"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
     dining: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>',
     groceries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>',
@@ -35,7 +47,7 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
-    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
     dollar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>'
   };
@@ -160,7 +172,7 @@
 
   function getReservedCategoryIds() {
     const stored = state.settings && state.settings.reservedCategoryIds;
-    if (Array.isArray(stored) && stored.length > 0) {
+    if (Array.isArray(stored) && (stored.length > 0 || state.settings.reservedExact)) {
       return stored.slice();
     }
     return DEFAULT_RESERVED_CATEGORY_IDS.slice();
@@ -170,6 +182,8 @@
     if (!cat) return false;
     const ids = getReservedCategoryIds();
     if (ids.includes(cat.id)) return true;
+    // Once edited in the app, only the chosen categories count
+    if (state.settings.reservedExact) return false;
     const name = (cat.name || '').toLowerCase();
     if (ids.includes('gas') && (cat.id === 'gas' || name === 'gas' || name.includes('gas'))) {
       return true;
@@ -186,6 +200,7 @@
     if (cat) return isCategoryReserved(cat);
     const ids = getReservedCategoryIds();
     if (ids.includes(tx.categoryId)) return true;
+    if (state.settings.reservedExact) return false;
     const name = (tx.category || '').toLowerCase();
     if (ids.includes('gas') && name.includes('gas')) return true;
     if (ids.includes('bills') && name.includes('bill')) return true;
@@ -288,7 +303,7 @@
     
     // Custom Category Form State
     newCategoryIcon: 'tag',
-    newCategoryColor: '#84CC16',
+    newCategoryColor: '#10B981',
     newCategoryBudget: 200,
 
     // Savings Goals & Overspend Rollover State
@@ -308,232 +323,85 @@
   const dom = {};
 
   function cacheDomElements() {
-    dom.currentMonthYear = document.getElementById('currentMonthYear');
-    dom.syncStatusBadge = document.getElementById('syncStatusBadge');
-    dom.syncStatusText = document.getElementById('syncStatusText');
-    dom.installPwaBtn = document.getElementById('installPwaBtn');
-    
-    // View 1: Add
-    dom.modeExpenseBtn = document.getElementById('modeExpenseBtn');
-    dom.modeIncomeBtn = document.getElementById('modeIncomeBtn');
-    dom.amountDisplay = document.getElementById('amountDisplay');
-    dom.amountDisplayContainer = dom.amountDisplay.parentElement;
-    dom.currencySymbol = document.getElementById('currencySymbol');
-    dom.glanceRemaining = document.getElementById('glanceRemaining');
-    dom.glanceFill = document.getElementById('glanceFill');
-    dom.glanceDailyAmount = document.getElementById('glanceDailyAmount');
-    dom.voiceAddBtn = document.getElementById('voiceAddBtn');
-    dom.voiceStatusHint = document.getElementById('voiceStatusHint');
-    dom.quickPresetsRow = document.getElementById('quickPresetsRow');
-    dom.clearAmountBtn = document.getElementById('clearAmountBtn');
-    dom.categoryGrid = document.getElementById('categoryGrid');
-    dom.manageCategoriesBtn = document.getElementById('manageCategoriesBtn');
-    dom.expenseNoteInput = document.getElementById('expenseNoteInput');
-    dom.expenseDateInput = document.getElementById('expenseDateInput');
-    dom.methodChips = document.getElementById('methodChips');
-    dom.numpad = document.getElementById('numpad');
-    dom.submitExpenseBtn = document.getElementById('submitExpenseBtn');
-    dom.submitBtnText = document.getElementById('submitBtnText');
-
-    // View 2: History
-    dom.historyCount = document.getElementById('historyCount');
-    dom.historyTotalSpent = document.getElementById('historyTotalSpent');
-    dom.historyTotalIncome = document.getElementById('historyTotalIncome');
-    dom.historyTotalNet = document.getElementById('historyTotalNet');
-    dom.historyPeriodBar = document.getElementById('historyPeriodBar');
-    dom.historyPrevMonthBtn = document.getElementById('historyPrevMonthBtn');
-    dom.historyNextMonthBtn = document.getElementById('historyNextMonthBtn');
-    dom.historyPeriodLabelBtn = document.getElementById('historyPeriodLabelBtn');
-    dom.historyAllTimeBtn = document.getElementById('historyAllTimeBtn');
-    dom.historyEmptyTitle = document.getElementById('historyEmptyTitle');
-    dom.historyEmptyDesc = document.getElementById('historyEmptyDesc');
-    dom.toastActionBtn = document.getElementById('toastActionBtn');
-    dom.historySearchInput = document.getElementById('historySearchInput');
-    dom.clearSearchBtn = document.getElementById('clearSearchBtn');
-    dom.categoryFilterPills = document.getElementById('categoryFilterPills');
-    dom.transactionsFeed = document.getElementById('transactionsFeed');
-    dom.historyEmptyState = document.getElementById('historyEmptyState');
-
-    // View 3: Analytics
-    dom.analyticsTotalIncome = document.getElementById('analyticsTotalIncome');
-    dom.analyticsTotalExpense = document.getElementById('analyticsTotalExpense');
-    dom.analyticsNetBalance = document.getElementById('analyticsNetBalance');
-    dom.analyticsSpent = document.getElementById('analyticsSpent');
-    dom.analyticsBudgetLimit = document.getElementById('analyticsBudgetLimit');
-    dom.budgetPercentageBadge = document.getElementById('budgetPercentageBadge');
-    dom.analyticsBudgetBar = document.getElementById('analyticsBudgetBar');
-    dom.analyticsRemaining = document.getElementById('analyticsRemaining');
-    dom.analyticsDailyPace = document.getElementById('analyticsDailyPace');
-    dom.analyticsDaysLeft = document.getElementById('analyticsDaysLeft');
-    dom.categoryBudgetMeters = document.getElementById('categoryBudgetMeters');
-    dom.editBudgetsLinkBtn = document.getElementById('editBudgetsLinkBtn');
-    dom.categoryDonutChart = document.getElementById('categoryDonutChart');
-    dom.donutTotalAmount = document.getElementById('donutTotalAmount');
-    dom.categoryBarsList = document.getElementById('categoryBarsList');
-    dom.methodBreakdownRow = document.getElementById('methodBreakdownRow');
-
-    // View 4: Settings
-    dom.sheetsWebhookInput = document.getElementById('sheetsWebhookInput');
-    dom.saveSheetUrlBtn = document.getElementById('saveSheetUrlBtn');
-    dom.testSheetConnBtn = document.getElementById('testSheetConnBtn');
-    dom.syncPendingBtn = document.getElementById('syncPendingBtn');
-    dom.pendingCountBadge = document.getElementById('pendingCountBadge');
-    dom.sheetsStatusMsg = document.getElementById('sheetsStatusMsg');
-    dom.copyAppsScriptBtn = document.getElementById('copyAppsScriptBtn');
-    dom.monthlyIncomeInput = document.getElementById('monthlyIncomeInput');
-    dom.monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
-    dom.currencySelect = document.getElementById('currencySelect');
-    dom.hapticsToggle = document.getElementById('hapticsToggle');
-    dom.savePreferencesBtn = document.getElementById('savePreferencesBtn');
-    dom.pushSettingsNowBtn = document.getElementById('pushSettingsNowBtn');
-    dom.settingsSyncStatusText = document.getElementById('settingsSyncStatusText');
-    dom.openAddCategoryFromSettingsBtn = document.getElementById('openAddCategoryFromSettingsBtn');
-    dom.categoryLimitsEditorList = document.getElementById('categoryLimitsEditorList');
-    dom.exportCsvBtn = document.getElementById('exportCsvBtn');
-    dom.exportJsonBtn = document.getElementById('exportJsonBtn');
-    dom.importJsonInput = document.getElementById('importJsonInput');
-    dom.resetDataBtn = document.getElementById('resetDataBtn');
-    dom.forceUpdateBtn = document.getElementById('forceUpdateBtn');
-
-    // Navigation & Modals
+    // Every element with an id is available as dom.<id>
+    document.querySelectorAll('[id]').forEach(el => { dom[el.id] = el; });
+    dom.toast = dom.toastNotification;
     dom.dockTabs = document.querySelectorAll('.dock-tab');
     dom.appViews = document.querySelectorAll('.app-view');
-    dom.toast = document.getElementById('toastNotification');
-    dom.toastTitle = document.getElementById('toastTitle');
-    dom.toastDesc = document.getElementById('toastDesc');
-    dom.toastIcon = document.getElementById('toastIcon');
+  }
 
-    // Category Modal
-    dom.categoryModal = document.getElementById('categoryModal');
-    dom.closeCategoryModalBtn = document.getElementById('closeCategoryModalBtn');
-    dom.newCategoryName = document.getElementById('newCategoryName');
-    dom.newCategoryBudget = document.getElementById('newCategoryBudget');
-    dom.iconPickerRow = document.getElementById('iconPickerRow');
-    dom.colorPickerRow = document.getElementById('colorPickerRow');
-    dom.saveCustomCategoryBtn = document.getElementById('saveCustomCategoryBtn');
+  // Fill in icons and pickers declared in the HTML
+  function hydrateStaticUi() {
+    document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = getIconSvg(el.dataset.i); });
+    document.querySelectorAll('[data-icons]').forEach(el => {
+      el.innerHTML = el.dataset.icons.split(' ').map((name, i) =>
+        `<button type="button" class="icon-opt ${i === 0 ? 'active' : ''}" data-icon="${name}" aria-label="${name}">${getIconSvg(name)}</button>`
+      ).join('');
+    });
+    document.querySelectorAll('[data-colors]').forEach(el => {
+      el.innerHTML = el.dataset.colors.split(' ').map((color, i) =>
+        `<button type="button" class="color-opt ${i === 0 ? 'active' : ''}" data-color="${color}" style="--c: ${color}" aria-label="Color ${i + 1}"></button>`
+      ).join('');
+    });
+  }
 
-    // Recurring Bill Elements
-    dom.expenseIsRecurringToggle = document.getElementById('expenseIsRecurringToggle');
-    dom.recurOptionsRow = document.getElementById('recurOptionsRow');
-    dom.recurFrequencySelect = document.getElementById('recurFrequencySelect');
-    dom.recurDayInput = document.getElementById('recurDayInput');
-    dom.recurDayGroup = document.getElementById('recurDayGroup');
-    dom.recurringList = document.getElementById('recurringList');
-    dom.openAddRecurringBtn = document.getElementById('openAddRecurringBtn');
-    dom.recurringModal = document.getElementById('recurringModal');
-    dom.recurringModalTitle = document.getElementById('recurringModalTitle');
-    dom.closeRecurringModalBtn = document.getElementById('closeRecurringModalBtn');
-    dom.newRecurTitle = document.getElementById('newRecurTitle');
-    dom.newRecurAmount = document.getElementById('newRecurAmount');
-    dom.newRecurType = document.getElementById('newRecurType');
-    dom.newRecurCategory = document.getElementById('newRecurCategory');
-    dom.newRecurFrequency = document.getElementById('newRecurFrequency');
-    dom.newRecurNextDate = document.getElementById('newRecurNextDate');
-    dom.recurFrequencyHint = document.getElementById('recurFrequencyHint');
-    dom.newRecurAutoPost = document.getElementById('newRecurAutoPost');
-    dom.editingRecurId = document.getElementById('editingRecurId');
-    dom.saveRecurringRuleBtn = document.getElementById('saveRecurringRuleBtn');
-    dom.analyticsRecurringTotal = document.getElementById('analyticsRecurringTotal');
+  function closeModals() {
+    document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+  }
 
-    // History Sub-Tabs
-    dom.subtabTransactions = document.getElementById('subtabTransactions');
-    dom.subtabRecurring = document.getElementById('subtabRecurring');
-    dom.historySubviewTransactions = document.getElementById('historySubviewTransactions');
-    dom.historySubviewRecurring = document.getElementById('historySubviewRecurring');
-    dom.recSummaryExpense = document.getElementById('recSummaryExpense');
-    dom.recSummaryIncome = document.getElementById('recSummaryIncome');
-    dom.recSummaryNet = document.getElementById('recSummaryNet');
+  function setupModals() {
+    document.querySelectorAll('.modal-backdrop').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.closest('[data-close-modal]')) modal.classList.add('hidden');
+      });
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModals();
+    });
+  }
 
-    // Upcoming Bills & After-Bills Budget
-    dom.upcomingBillsList = document.getElementById('upcomingBillsList');
-    dom.upcomingBillsCount = document.getElementById('upcomingBillsCount');
-    dom.analyticsAfterBills = document.getElementById('analyticsAfterBills');
-    dom.analyticsTrueDailyPace = document.getElementById('analyticsTrueDailyPace');
-    dom.analyticsIncomeHint = document.getElementById('analyticsIncomeHint');
-    dom.analyticsCashflowCaption = document.getElementById('analyticsCashflowCaption');
-    dom.analyticsIncomeLabel = document.getElementById('analyticsIncomeLabel');
-    dom.analyticsBillsHeldRow = document.getElementById('analyticsBillsHeldRow');
-    dom.analyticsSpendableCaption = document.getElementById('analyticsSpendableCaption');
-    dom.analyticsDailyPaceLabel = document.getElementById('analyticsDailyPaceLabel');
-    dom.analyticsDaysLeftLabel = document.getElementById('analyticsDaysLeftLabel');
-    dom.analyticsDailyHint = document.getElementById('analyticsDailyHint');
-    dom.analyticsPrevMonthBtn = document.getElementById('analyticsPrevMonthBtn');
-    dom.analyticsNextMonthBtn = document.getElementById('analyticsNextMonthBtn');
-    dom.analyticsPeriodLabelBtn = document.getElementById('analyticsPeriodLabelBtn');
-    dom.analyticsAllTimeBtn = document.getElementById('analyticsAllTimeBtn');
-    dom.viewAnalytics = document.getElementById('view-analytics');
-    dom.budgetWaterfall = document.getElementById('budgetWaterfall');
-    dom.paycheckIncomeHint = document.getElementById('paycheckIncomeHint');
-    dom.derivedBudgetDisplay = document.getElementById('derivedBudgetDisplay');
-    dom.goalMonthlyContributionGroup = document.getElementById('goalMonthlyContributionGroup');
-    dom.goalMonthlyContributionInput = document.getElementById('goalMonthlyContributionInput');
+  // ============================================================================
+  // THEME
+  // ============================================================================
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-    // Savings pots
-    dom.monthCloseCard = document.getElementById('monthCloseCard');
-    dom.savingsNotice = document.getElementById('savingsNotice');
-    dom.savingsNoticeText = document.getElementById('savingsNoticeText');
-    dom.savingsGoalsCard = document.getElementById('savingsGoalsCard');
-    dom.openAddGoalBtn = document.getElementById('openAddGoalBtn');
-    dom.emptyAddGoalBtn = document.getElementById('emptyAddGoalBtn');
-    dom.savingsSummaryGrid = document.getElementById('savingsSummaryGrid');
-    dom.savingsSavedTotal = document.getElementById('savingsSavedTotal');
-    dom.savingsThisMonth = document.getElementById('savingsThisMonth');
-    dom.savingsToMoveTotal = document.getElementById('savingsToMoveTotal');
-    dom.savingsMoveList = document.getElementById('savingsMoveList');
-    dom.savingsGoalsList = document.getElementById('savingsGoalsList');
-    dom.savingsGoalsEmptyState = document.getElementById('savingsGoalsEmptyState');
+  function applyTheme() {
+    const choice = state.settings.theme || 'auto';
+    const theme = choice === 'auto' ? (systemDark.matches ? 'dark' : 'light') : choice;
+    document.documentElement.dataset.theme = theme;
+    const known = [...dom.paletteChoice.querySelectorAll('button')].map(b => b.dataset.paletteChoice);
+    const palette = known.includes(state.settings.palette) ? state.settings.palette : 'sky';
+    document.documentElement.dataset.palette = palette;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 
-    // Settings Toggle
-    dom.autoRollOverspendToggle = document.getElementById('autoRollOverspendToggle');
+    const mark = (btn, active) => {
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    };
+    dom.themeChoice.querySelectorAll('button').forEach(b => mark(b, b.dataset.themeChoice === choice));
+    dom.paletteChoice.querySelectorAll('button').forEach(b => mark(b, b.dataset.paletteChoice === palette));
+  }
 
-    // Savings pot form
-    dom.savingsGoalModal = document.getElementById('savingsGoalModal');
-    dom.savingsGoalModalTitle = document.getElementById('savingsGoalModalTitle');
-    dom.closeSavingsGoalModalBtn = document.getElementById('closeSavingsGoalModalBtn');
-    dom.goalPresetGroup = document.getElementById('goalPresetGroup');
-    dom.goalPresetChips = document.getElementById('goalPresetChips');
-    dom.goalNameInput = document.getElementById('goalNameInput');
-    dom.goalAccountInput = document.getElementById('goalAccountInput');
-    dom.goalSavedLabel = document.getElementById('goalSavedLabel');
-    dom.goalSavedAmountInput = document.getElementById('goalSavedAmountInput');
-    dom.goalModeSelect = document.getElementById('goalModeSelect');
-    dom.goalTargetLabel = document.getElementById('goalTargetLabel');
-    dom.goalTargetAmountInput = document.getElementById('goalTargetAmountInput');
-    dom.goalTargetMonthGroup = document.getElementById('goalTargetMonthGroup');
-    dom.goalTargetMonthInput = document.getElementById('goalTargetMonthInput');
-    dom.goalPlanHint = document.getElementById('goalPlanHint');
-    dom.goalStartNowGroup = document.getElementById('goalStartNowGroup');
-    dom.goalStartNowToggle = document.getElementById('goalStartNowToggle');
-    dom.goalDefaultToggle = document.getElementById('goalDefaultToggle');
-    dom.goalColorPickerRow = document.getElementById('goalColorPickerRow');
-    dom.goalIconPickerRow = document.getElementById('goalIconPickerRow');
-    dom.editingGoalId = document.getElementById('editingGoalId');
-    dom.saveSavingsGoalBtn = document.getElementById('saveSavingsGoalBtn');
-
-    // Add or take out
-    dom.goalContributeModal = document.getElementById('goalContributeModal');
-    dom.closeContributeModalBtn = document.getElementById('closeContributeModalBtn');
-    dom.contributeGoalName = document.getElementById('contributeGoalName');
-    dom.contributeCurrentSaved = document.getElementById('contributeCurrentSaved');
-    dom.contributeHint = document.getElementById('contributeHint');
-    dom.contributeAmountInput = document.getElementById('contributeAmountInput');
-    dom.contributeSurplusChip = document.getElementById('contributeSurplusChip');
-    dom.potEntriesGroup = document.getElementById('potEntriesGroup');
-    dom.potEntriesList = document.getElementById('potEntriesList');
-    dom.submitGoalProgressBtn = document.getElementById('submitGoalProgressBtn');
-    dom.subtractGoalProgressBtn = document.getElementById('subtractGoalProgressBtn');
-
-    // Edit Transaction Modal
-    dom.editTxModal = document.getElementById('editTxModal');
-    dom.closeEditTxModalBtn = document.getElementById('closeEditTxModalBtn');
-    dom.editTxId = document.getElementById('editTxId');
-    dom.editTxAmount = document.getElementById('editTxAmount');
-    dom.editTxCategory = document.getElementById('editTxCategory');
-    dom.editTxNote = document.getElementById('editTxNote');
-    dom.editTxDate = document.getElementById('editTxDate');
-    dom.editTxTypeChips = document.getElementById('editTxTypeChips');
-    dom.editTxMethodChips = document.getElementById('editTxMethodChips');
-    dom.saveEditTxBtn = document.getElementById('saveEditTxBtn');
+  function setupTheme() {
+    applyTheme();
+    systemDark.addEventListener('change', applyTheme);
+    dom.themeChoice.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-theme-choice]');
+      if (!btn) return;
+      triggerHaptic(12);
+      state.settings.theme = btn.dataset.themeChoice;
+      saveSettings();
+      applyTheme();
+    });
+    dom.paletteChoice.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-palette-choice]');
+      if (!btn) return;
+      triggerHaptic(12);
+      state.settings.palette = btn.dataset.paletteChoice;
+      saveSettings();
+      applyTheme();
+    });
   }
 
   // ============================================================================
@@ -764,9 +632,9 @@
   function renderPresetsRow(presetValues) {
     let html = '';
     presetValues.forEach(val => {
-      html += `<button type="button" class="preset-chip" data-add="${val}">+${val}</button>`;
+      html += `<button type="button" class="chip preset-chip" data-add="${val}">+${val}</button>`;
     });
-    html += `<button type="button" class="preset-chip clear-chip" id="clearAmountBtn">Clear</button>`;
+    html += `<button type="button" class="chip" id="clearAmountBtn">Clear</button>`;
     dom.quickPresetsRow.innerHTML = html;
 
     dom.quickPresetsRow.querySelectorAll('.preset-chip[data-add]').forEach(chip => {
@@ -839,9 +707,6 @@
       dom.amountDisplayContainer.classList.add('active-typing');
     }
 
-    dom.amountDisplay.classList.remove('pulse-anim');
-    void dom.amountDisplay.offsetWidth;
-    dom.amountDisplay.classList.add('pulse-anim');
   }
 
   function renderCategoryGrid() {
@@ -857,8 +722,8 @@
       chip.setAttribute('aria-checked', cat.id === state.selectedCategoryId);
 
       chip.innerHTML = `
-        <div class="cat-icon" style="color: ${cat.color};">${getIconSvg(cat.icon || 'tag')}</div>
-        <span class="cat-name">${escapeHtml(cat.name)}</span>
+        <span class="bubble" style="--c: ${cat.color}">${getIconSvg(cat.icon || 'tag')}</span>
+        <span>${escapeHtml(cat.name)}</span>
       `;
 
       chip.addEventListener('click', () => {
@@ -874,6 +739,15 @@
 
       dom.categoryGrid.appendChild(chip);
     });
+
+    if (state.entryMode !== 'income') {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'category-chip';
+      add.innerHTML = `<span class="bubble" style="--c: var(--ink-2)">${getIconSvg('plus')}</span><span>New</span>`;
+      add.addEventListener('click', () => openCategoryModal());
+      dom.categoryGrid.appendChild(add);
+    }
   }
 
   // ============================================================================
@@ -1100,26 +974,9 @@
   let settingsCountdownInterval = null;
 
   function updateSettingsSyncStatusUI(remainingSeconds) {
-    if (!dom.settingsSyncStatusText) return;
-    if (!state.settings.sheetsUrl) {
-      dom.settingsSyncStatusText.innerHTML = 'Saved on device (Google Sheets sync not linked).';
-      dom.settingsSyncStatusText.style.color = 'var(--text-muted)';
-      return;
-    }
-
-    if (remainingSeconds > 0) {
-      dom.settingsSyncStatusText.innerHTML = `Saved locally. Syncing to Google Sheet in <strong style="color:var(--primary-light);">${remainingSeconds}s</strong>... <button type="button" id="syncNowInlineBtn" style="background:none; border:none; color:var(--primary-light); text-decoration:underline; cursor:pointer; font-size:0.75rem; padding:0; margin-left:4px;">Sync Now</button>`;
-      const inlineBtn = document.getElementById('syncNowInlineBtn');
-      if (inlineBtn) {
-        inlineBtn.onclick = (e) => {
-          e.preventDefault();
-          flushPendingSettingsSync();
-        };
-      }
-    } else {
-      dom.settingsSyncStatusText.innerHTML = `✓ Auto-saved on device &amp; synced to Google Sheet (Settings tab)`;
-      dom.settingsSyncStatusText.style.color = 'var(--text-secondary)';
-    }
+    dom.settingsSyncStatusText.textContent = remainingSeconds > 0
+      ? `Settings saved. Sending to your sheet in ${remainingSeconds}s.`
+      : '';
   }
 
   function scheduleSettingsPushToSheets(delaySeconds = 30) {
@@ -1263,6 +1120,7 @@
 
         if (hasChanges) {
           loadSettingsIntoDom();
+          applyTheme();
           renderGlanceBar();
           renderAnalytics();
           renderHistoryFeed();
@@ -1422,6 +1280,7 @@
   function updatePendingBadge() {
     if (dom.pendingCountBadge) {
       dom.pendingCountBadge.textContent = state.syncQueue.length;
+      dom.pendingCountBadge.classList.toggle('hidden', state.syncQueue.length === 0);
     }
   }
 
@@ -1650,10 +1509,6 @@
     };
   }
 
-  function getMonthSpendMetrics() {
-    return getMonthBudgetModel(new Date());
-  }
-
   function getAllTimeBudgetModel() {
     let totalSpent = 0;
     let receivedIncome = 0;
@@ -1716,43 +1571,33 @@
     };
   }
 
+  // Shared by the Add and Insights panels
+  function paintHero(hero, amountEl, labelEl, fillEl, metrics, label) {
+    const over = metrics.availableRaw < -0.004;
+    hero.classList.toggle('is-over', over);
+    labelEl.textContent = over ? 'Over by' : label;
+    amountEl.textContent = formatMoney(metrics.availableRaw);
+    fillEl.style.width = `${over ? 100 : Math.min(100, metrics.percentSpent)}%`;
+  }
+
+  function describeDaily(metrics) {
+    if (metrics.availableRaw < 0) return `Nothing left to spend for ${metrics.daysLeft} more ${metrics.daysLeft === 1 ? 'day' : 'days'}`;
+    if (metrics.daysLeft === 1) return 'Last day of the month';
+    return `${formatMoney(metrics.dailySafeSpend)} a day for ${metrics.daysLeft} days`;
+  }
+
   function renderGlanceBar() {
     renderSavingsNotice();
     const metrics = getMonthBudgetModel();
-    const sym = state.settings.currency;
+    paintHero(dom.budgetGlanceCard, dom.glanceRemaining, dom.glanceLabel, dom.glanceFill, metrics, 'Left to spend');
+    dom.glanceDailyAmount.textContent = describeDaily(metrics);
+    dom.glanceHeld.textContent = `${formatMoney(metrics.billsReserved)} held back`;
+    renderBudgetSheetTotals(metrics);
 
-    if (dom.glanceRemaining) {
-      dom.glanceRemaining.textContent = `${sym}${metrics.remaining.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-    if (dom.glanceFill) {
-      dom.glanceFill.style.width = `${Math.min(100, metrics.percentSpent)}%`;
-      if (metrics.percentSpent > 90 || metrics.availableRaw < 0) {
-        dom.glanceFill.style.background = 'linear-gradient(90deg, #F43F5E, #E11D48)';
-        if (dom.glanceRemaining) dom.glanceRemaining.style.color = '#F43F5E';
-      } else if (metrics.percentSpent > 75) {
-        dom.glanceFill.style.background = 'linear-gradient(90deg, #F59E0B, #D97706)';
-        if (dom.glanceRemaining) dom.glanceRemaining.style.color = '#F59E0B';
-      } else {
-        dom.glanceFill.style.background = 'linear-gradient(90deg, #10B981, #34D399)';
-        if (dom.glanceRemaining) dom.glanceRemaining.style.color = '#34D399';
-      }
-    }
-
-    if (dom.glanceDailyAmount) {
-      dom.glanceDailyAmount.textContent = `${sym}${metrics.dailySafeSpend.toFixed(2)}/day`;
-    }
-
-    if (dom.derivedBudgetDisplay) {
-      dom.derivedBudgetDisplay.textContent = `${sym}${metrics.budget.toFixed(2)}`;
-    }
-    if (dom.paycheckIncomeHint) {
-      const pay = metrics.paycheckEquivalent;
-      if (pay > 0) {
-        dom.paycheckIncomeHint.textContent = `Your paychecks average ${sym}${pay.toFixed(2)}/mo over a year. This month uses its actual paydays, or expected income if that is higher.`;
-      } else {
-        dom.paycheckIncomeHint.textContent = 'Add a paycheck under History → Bills & Paychecks so income is scheduled even before it posts.';
-      }
-    }
+    const pay = metrics.paycheckEquivalent;
+    dom.paycheckIncomeHint.textContent = pay > 0
+      ? `Your paychecks average ${formatMoney(pay)} a month over a year. Each month uses its actual paydays, or this figure if it's higher.`
+      : 'Add your paycheck in Recurring so each month uses your actual paydays.';
   }
 
   function updateTopMonthHeader() {
@@ -1834,7 +1679,6 @@
     state.historyTimeframe = state.analyticsTimeframe;
     const monthKey = getSelectedAnalyticsMonthKey();
     state.historyMonthKey = monthKey === currentMonthKey() ? '' : monthKey;
-    dom.subtabTransactions.click();
     renderCategoryFilterPills();
     switchView('view-history');
     const activePill = dom.categoryFilterPills.querySelector('.filter-pill.active');
@@ -1872,13 +1716,13 @@
     dom.historyTotalSpent.textContent = formatMoney(totals.spent);
     dom.historyTotalIncome.textContent = formatMoney(totals.income);
     dom.historyTotalNet.textContent = `${totals.net < 0 ? '-' : '+'}${formatMoney(totals.net)}`;
-    dom.historyTotalNet.style.color = totals.net < 0 ? 'var(--accent-rose)' : 'var(--primary-light)';
+    dom.historyTotalNet.className = totals.net < 0 ? 'neg' : 'pos';
 
     if (filtered.length === 0) {
       dom.transactionsFeed.innerHTML = '';
       if (state.transactions.length === 0) {
         dom.historyEmptyTitle.textContent = 'No transactions yet';
-        dom.historyEmptyDesc.textContent = 'Tap the Speed Add tab to log your first expense in 2 seconds.';
+        dom.historyEmptyDesc.textContent = 'Tap Add to log your first one.';
       } else if (query || filterCat !== 'all') {
         dom.historyEmptyTitle.textContent = 'No matches';
         dom.historyEmptyDesc.textContent = query
@@ -1919,9 +1763,9 @@
         lastMonthKey = dateMonthKey;
         const m = sumTransactions(monthGroups[dateMonthKey]);
         html += `
-          <div class="history-month-header">
-            <span class="history-month-name">${formatMonthLabel(dateMonthKey)}</span>
-            <span class="history-month-totals">${formatMoney(m.spent)} spent${m.income > 0 ? ` · ${formatMoney(m.income)} in` : ''}</span>
+          <div class="month-head">
+            <h2>${formatMonthLabel(dateMonthKey)}</h2>
+            <span>${formatMoney(m.spent)} spent${m.income > 0 ? ` · ${formatMoney(m.income)} in` : ''}</span>
           </div>
         `;
       }
@@ -1938,101 +1782,32 @@
       }
 
       const sign = dayNet >= 0 ? '+' : '-';
-      const dayTotalText = `${sign}${state.settings.currency}${Math.abs(dayNet).toFixed(2)}`;
+      const dayTotalText = `${sign}${formatMoney(dayNet)}`;
 
       html += `
-        <div class="history-date-group">
-          <div class="group-header">
-            <span>${dateTitle}</span>
-            <span class="group-total">${dayTotalText}</span>
-          </div>
+        <div class="day">
+          <div class="day-head"><span>${dateTitle}</span><span>${dayTotalText}</span></div>
+          <div class="card list">${txs.map(renderTransactionRow).join('')}</div>
+        </div>
       `;
-
-      txs.forEach(tx => {
-        const isIncome = tx.type === 'income';
-        const allCats = [...state.categories, ...state.incomeCategories];
-        const catObj = allCats.find(c => c.id === tx.categoryId || c.name === tx.category) || {
-          icon: isIncome ? 'dollar' : 'tag',
-          color: isIncome ? '#10B981' : '#8B5CF6'
-        };
-
-        const timeStr = tx.createdAt ? new Date(tx.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-        const amountPrefix = isIncome ? '+' : '-';
-        const amountClass = isIncome ? 'tx-amount income' : 'tx-amount';
-
-        html += `
-          <div class="tx-card" data-tx-id="${tx.id}">
-            <div class="tx-left">
-              <div class="tx-icon-bubble" style="border-color: ${catObj.color}33; color: ${catObj.color}; background: ${catObj.color}15;">
-                ${getIconSvg(catObj.icon || (isIncome ? 'dollar' : 'tag'))}
-              </div>
-              <div class="tx-details">
-                <span class="tx-category-name">${escapeHtml(tx.category)}</span>
-                <span class="tx-note">${escapeHtml(tx.note || tx.category)}</span>
-                <div class="tx-meta">
-                  <span>${timeStr}</span>
-                  <span class="method-tag">${escapeHtml(tx.method || 'Card')}</span>
-                </div>
-              </div>
-            </div>
-            <div class="tx-right">
-              <span class="${amountClass}">${amountPrefix}${state.settings.currency}${tx.amount.toFixed(2)}</span>
-              <div class="tx-actions">
-                <button type="button" class="tx-edit-btn" data-edit-id="${tx.id}" title="Edit entry" aria-label="Edit entry">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                </button>
-                <button type="button" class="tx-delete-btn" data-delete-id="${tx.id}" title="Delete entry" aria-label="Delete entry">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      });
-
-      html += `</div>`;
     });
 
     dom.transactionsFeed.innerHTML = html;
+  }
 
-    // Edit button handlers
-    dom.transactionsFeed.querySelectorAll('.tx-edit-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const txId = btn.getAttribute('data-edit-id');
-        openEditTransactionModal(txId);
-      });
-    });
-
-    // Delete button handlers (two-tap confirmation)
-    dom.transactionsFeed.querySelectorAll('.tx-delete-btn').forEach(btn => {
-      let confirmTimer = null;
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const txId = btn.getAttribute('data-delete-id');
-        const txCard = btn.closest('.tx-card');
-
-        if (btn.classList.contains('confirming')) {
-          // Second tap — actually delete
-          clearTimeout(confirmTimer);
-          btn.classList.remove('confirming');
-          if (txCard) txCard.classList.remove('confirm-delete');
-          deleteTransaction(txId);
-        } else {
-          // First tap — enter confirmation state
-          triggerHaptic(12);
-          btn.classList.add('confirming');
-          btn.innerHTML = 'Delete?';
-          if (txCard) txCard.classList.add('confirm-delete');
-
-          confirmTimer = setTimeout(() => {
-            btn.classList.remove('confirming');
-            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
-            if (txCard) txCard.classList.remove('confirm-delete');
-          }, 3500);
-        }
-      });
-    });
+  function renderTransactionRow(tx) {
+    const isIncome = tx.type === 'income';
+    const cat = [...state.categories, ...state.incomeCategories]
+      .find(c => c.id === tx.categoryId || c.name === tx.category) || { icon: isIncome ? 'dollar' : 'tag', color: '#8B5CF6' };
+    const recurring = (tx.note || '').includes('(Recurring)');
+    const title = (tx.note || '').replace(' (Recurring)', '').trim() || tx.category;
+    const details = [title !== tx.category && tx.category, recurring ? 'Recurring' : (tx.method || 'Card')].filter(Boolean).join(' · ');
+    return `
+      <button type="button" class="row" data-tx-id="${escapeHtml(tx.id)}">
+        <span class="bubble" style="--c: ${cat.color}">${getIconSvg(cat.icon || 'tag')}</span>
+        <span class="row-text"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(details)}</small></span>
+        <span class="row-end"><strong class="${isIncome ? 'pos' : ''}">${isIncome ? '+' : ''}${formatMoney(tx.amount)}</strong></span>
+      </button>`;
   }
 
   function deleteTransaction(id) {
@@ -2045,7 +1820,18 @@
 
     sendDeleteSync(removed.id);
 
-    showToast('Deleted', `Removed ${removed.type === 'income' ? 'income' : 'expense'} of ${state.settings.currency}${removed.amount.toFixed(2)}`, 'trash');
+    showToast('Deleted', `${removed.note || removed.category}, ${formatMoney(removed.amount)}`, 'trash', {
+      label: 'Undo',
+      onClick: () => {
+        state.transactions.splice(txIndex, 0, removed);
+        saveTransactions();
+        removed.synced = false;
+        enqueueForSheetSync(removed);
+        renderHistoryFeed();
+        renderGlanceBar();
+        renderAnalytics();
+      }
+    });
 
     renderHistoryFeed();
     renderGlanceBar();
@@ -2053,12 +1839,12 @@
   }
 
   function renderCategoryFilterPills() {
-    let html = `<button type="button" class="filter-pill ${state.historyCategoryFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>`;
+    let html = `<button type="button" class="chip filter-pill ${state.historyCategoryFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>`;
 
     state.categories.forEach(cat => {
       const active = state.historyCategoryFilter === cat.id ? 'active' : '';
       html += `
-        <button type="button" class="filter-pill ${active}" data-filter="${cat.id}">
+        <button type="button" class="chip filter-pill ${active}" data-filter="${cat.id}">
           ${getIconSvg(cat.icon || 'tag')}
           <span>${escapeHtml(cat.name)}</span>
         </button>
@@ -2103,62 +1889,18 @@
   }
 
   function updateInsightsPeriodChrome(metrics) {
-    const isAllTime = !!(metrics && metrics.isAllTime);
     const monthKey = getSelectedAnalyticsMonthKey();
     const bounds = getAnalyticsMonthBounds();
-    const selectedDate = monthKeyToDate(monthKey);
-    const isCurrent = monthKey === currentMonthKey();
+    const selected = monthKeyToDate(monthKey);
+    const view = dom['view-analytics'];
 
-    if (dom.viewAnalytics) {
-      dom.viewAnalytics.classList.toggle('insights-all-time', isAllTime);
-    }
-    if (dom.analyticsPeriodLabelBtn) {
-      if (isAllTime) {
-        dom.analyticsPeriodLabelBtn.textContent = formatMonthLabel(monthKey);
-      } else if (isCurrent) {
-        dom.analyticsPeriodLabelBtn.textContent = 'This Month';
-      } else {
-        dom.analyticsPeriodLabelBtn.textContent = formatMonthLabel(monthKey);
-      }
-    }
-    if (dom.analyticsAllTimeBtn) {
-      dom.analyticsAllTimeBtn.classList.toggle('active', isAllTime);
-    }
-    if (dom.analyticsPrevMonthBtn) {
-      const atOldest = selectedDate <= bounds.oldest;
-      dom.analyticsPrevMonthBtn.disabled = atOldest && !isAllTime;
-    }
-    if (dom.analyticsNextMonthBtn) {
-      const atNewest = selectedDate >= bounds.newest;
-      dom.analyticsNextMonthBtn.disabled = atNewest && !isAllTime;
-    }
-
-    if (dom.analyticsCashflowCaption) {
-      if (isAllTime) {
-        dom.analyticsCashflowCaption.textContent = 'All-time cash flow';
-      } else if (isCurrent) {
-        dom.analyticsCashflowCaption.textContent = "This month's cash flow";
-      } else {
-        dom.analyticsCashflowCaption.textContent = `${formatMonthLabel(monthKey)} cash flow`;
-      }
-    }
-    if (dom.analyticsIncomeLabel) {
-      dom.analyticsIncomeLabel.textContent = isAllTime ? 'Total Income' : (isCurrent ? 'Projected Income' : 'Income');
-    }
-    if (dom.analyticsSpendableCaption) {
-      dom.analyticsSpendableCaption.textContent = isCurrent
-        ? 'Spendable this month'
-        : `Spendable in ${formatMonthLabel(monthKey)}`;
-    }
-    if (dom.analyticsDailyPaceLabel) {
-      dom.analyticsDailyPaceLabel.textContent = isCurrent ? 'Daily available' : 'Avg / day';
-    }
-    if (dom.analyticsDaysLeftLabel) {
-      dom.analyticsDaysLeftLabel.textContent = isCurrent ? 'Days left' : 'Days in month';
-    }
-    if (dom.analyticsDailyHint) {
-      dom.analyticsDailyHint.classList.toggle('hidden', !isCurrent);
-    }
+    view.classList.toggle('insights-all-time', metrics.isAllTime);
+    view.classList.toggle('not-current-month', !metrics.isCurrentMonth);
+    dom.analyticsPeriodLabelBtn.textContent = metrics.isAllTime ? 'All months' : formatMonthLabel(monthKey);
+    dom.analyticsAllTimeBtn.classList.toggle('active', metrics.isAllTime);
+    dom.analyticsAllTimeBtn.setAttribute('aria-pressed', String(metrics.isAllTime));
+    dom.analyticsPrevMonthBtn.disabled = metrics.isAllTime || selected <= bounds.oldest;
+    dom.analyticsNextMonthBtn.disabled = metrics.isAllTime || selected >= bounds.newest;
   }
 
   function setupInsightsPeriodNav() {
@@ -2180,6 +1922,10 @@
         jumpAnalyticsToCurrentMonth();
       });
     }
+    dom.categoryBarsList.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-cat-name]');
+      if (row) showCategoryInHistory(row.dataset.catName);
+    });
     if (dom.analyticsAllTimeBtn) {
       dom.analyticsAllTimeBtn.addEventListener('click', () => {
         triggerHaptic(12);
@@ -2194,109 +1940,33 @@
   }
 
   function renderAnalytics() {
-    if (!state.analyticsMonthKey) {
-      state.analyticsMonthKey = currentMonthKey();
-    }
-
+    if (!state.analyticsMonthKey) state.analyticsMonthKey = currentMonthKey();
     const isAllTime = state.analyticsTimeframe === 'all';
-    const monthKey = getSelectedAnalyticsMonthKey();
-    const refDate = monthKeyToDate(monthKey);
-    const metrics = isAllTime ? getAllTimeBudgetModel() : getMonthBudgetModel(refDate);
-    const sym = state.settings.currency;
+    const metrics = isAllTime
+      ? getAllTimeBudgetModel()
+      : getMonthBudgetModel(monthKeyToDate(getSelectedAnalyticsMonthKey()));
 
     updateInsightsPeriodChrome(metrics);
 
-    if (dom.analyticsTotalIncome) {
-      dom.analyticsTotalIncome.textContent = `+${sym}${metrics.projectedIncome.toFixed(2)}`;
-    }
-    if (dom.analyticsIncomeHint) {
-      if (isAllTime) {
-        dom.analyticsIncomeHint.textContent = 'All logged income and spending';
-      } else if (metrics.isCurrentMonth) {
-        const extra = metrics.scheduledIncome > 0
-          ? ` · ${sym}${metrics.scheduledIncome.toFixed(2)} still scheduled`
-          : '';
-        dom.analyticsIncomeHint.textContent = `Received ${sym}${metrics.receivedIncome.toFixed(2)} of ${sym}${Math.max(metrics.expectedIncome, metrics.projectedIncome).toFixed(2)} expected${extra}`;
-      } else {
-        const extra = metrics.scheduledIncome > 0
-          ? ` · ${sym}${metrics.scheduledIncome.toFixed(2)} still scheduled`
-          : '';
-        dom.analyticsIncomeHint.textContent = `Received ${sym}${metrics.receivedIncome.toFixed(2)}${extra}`;
-      }
-    }
-    if (dom.analyticsTotalExpense) {
-      dom.analyticsTotalExpense.textContent = `-${sym}${metrics.spent.toFixed(2)}`;
-    }
-    const netSign = metrics.netBalance >= 0 ? '+' : '-';
-    if (dom.analyticsNetBalance) {
-      dom.analyticsNetBalance.textContent = `${netSign}${sym}${Math.abs(metrics.netBalance).toFixed(2)}`;
-      dom.analyticsNetBalance.style.color = metrics.netBalance >= 0 ? 'var(--primary-light)' : 'var(--accent-rose)';
+    if (!isAllTime) {
+      paintHero(dom.analyticsHero, dom.analyticsRemaining, dom.analyticsHeroLabel, dom.analyticsBudgetBar, metrics,
+        metrics.isCurrentMonth ? 'Left to spend' : 'Left over');
+      dom.analyticsHeroSub.textContent = metrics.isCurrentMonth
+        ? describeDaily(metrics)
+        : `You spent ${formatMoney(metrics.dailySafeSpend)} a day, not counting held-back costs`;
     }
 
-    if (dom.analyticsRecurringTotal) {
-      dom.analyticsRecurringTotal.textContent = `${sym}${metrics.billsReserved.toFixed(2)} held`;
-    }
-
-    if (dom.analyticsSpent) {
-      dom.analyticsSpent.textContent = `${sym}${metrics.funSpent.toFixed(2)}`;
-    }
-    if (dom.analyticsBudgetLimit) {
-      dom.analyticsBudgetLimit.textContent = `of ${sym}${metrics.budget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} spendable`;
-    }
-    if (dom.budgetPercentageBadge) {
-      dom.budgetPercentageBadge.textContent = `${Math.round(metrics.percentSpent)}%`;
-    }
-
-    if (dom.analyticsBudgetBar) {
-      dom.analyticsBudgetBar.style.width = `${Math.min(100, metrics.percentSpent)}%`;
-    }
-    const overDaily = metrics.availableRaw < 0 || metrics.percentSpent > 90;
-    if (overDaily) {
-      if (dom.analyticsBudgetBar) dom.analyticsBudgetBar.style.background = 'linear-gradient(90deg, #F43F5E, #E11D48)';
-      if (dom.budgetPercentageBadge) {
-        dom.budgetPercentageBadge.style.color = '#F43F5E';
-        dom.budgetPercentageBadge.style.borderColor = 'rgba(244, 63, 94, 0.4)';
-      }
-    } else if (metrics.percentSpent > 75) {
-      if (dom.analyticsBudgetBar) dom.analyticsBudgetBar.style.background = 'linear-gradient(90deg, #F59E0B, #D97706)';
-      if (dom.budgetPercentageBadge) {
-        dom.budgetPercentageBadge.style.color = '#F59E0B';
-        dom.budgetPercentageBadge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-      }
-    } else {
-      if (dom.analyticsBudgetBar) dom.analyticsBudgetBar.style.background = 'linear-gradient(90deg, #10B981, #34D399)';
-      if (dom.budgetPercentageBadge) {
-        dom.budgetPercentageBadge.style.color = '#34D399';
-        dom.budgetPercentageBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-      }
-    }
-
-    if (dom.analyticsRemaining) {
-      dom.analyticsRemaining.textContent = `${sym}${metrics.remaining.toFixed(2)}`;
-    }
-    if (dom.analyticsDailyPace) {
-      dom.analyticsDailyPace.textContent = `${sym}${metrics.dailySafeSpend.toFixed(2)} / day`;
-    }
-    if (dom.analyticsDaysLeft) {
-      if (metrics.isCurrentMonth) {
-        dom.analyticsDaysLeft.textContent = metrics.daysLeft;
-      } else {
-        dom.analyticsDaysLeft.textContent = metrics.daysInMonth || '—';
-      }
-    }
+    dom.analyticsTotalIncome.textContent = formatMoney(metrics.projectedIncome);
+    dom.analyticsIncomeHint.textContent = !isAllTime && metrics.projectedIncome - metrics.receivedIncome > 0.004
+      ? `${formatMoney(metrics.receivedIncome)} so far`
+      : '';
+    dom.analyticsTotalExpense.textContent = formatMoney(metrics.spent);
+    dom.analyticsNetBalance.textContent = `${metrics.netBalance < 0 ? '-' : '+'}${formatMoney(metrics.netBalance)}`;
+    dom.analyticsNetBalance.className = metrics.netBalance < 0 ? 'neg' : 'pos';
 
     renderBudgetWaterfall(metrics);
-
-    renderCategoryBudgetMeters(metrics.categoryTotals, metrics.categoryTotalsById);
-
-    renderDonutChart(metrics.categoryTotals, metrics.spent);
-    renderCategoryBars(metrics.categoryTotals, metrics.spent, isAllTime);
+    renderCategoryBars(metrics);
     renderPaymentBreakdown(metrics.methodTotals);
-
-    if (!isAllTime) {
-      renderUpcomingBills(refDate.getFullYear(), refDate.getMonth());
-    }
-
     renderMonthCloseCard();
     renderSavingsGoals();
   }
@@ -2317,233 +1987,88 @@
       rows.push({ label: 'Taken from pots', value: -metrics.savingsReserved, tone: 'income' });
     }
     if (metrics.unpostedRecurringExpenses > 0.004) {
-      rows.push({ label: 'Bills (upcoming)', value: -metrics.unpostedRecurringExpenses, tone: 'hold' });
+      rows.push({ label: 'Bills still to come', value: -metrics.unpostedRecurringExpenses, tone: 'hold' });
     }
     (metrics.reservedBreakdown || []).forEach(item => {
       if (item.leftover > 0.004) {
-        rows.push({ label: `${item.name} leftover`, value: -item.leftover, tone: 'hold' });
+        rows.push({ label: `${item.name}, still held back`, value: -item.leftover, tone: 'hold' });
       }
     });
     if (metrics.reservedSpent > 0.004) {
-      rows.push({ label: 'Gas & bills spent', value: -metrics.reservedSpent, tone: 'hold' });
+      rows.push({ label: 'Planned costs paid', value: -metrics.reservedSpent, tone: 'hold' });
     }
     if (metrics.funSpent > 0.004) {
-      rows.push({ label: 'Fun spent', value: -metrics.funSpent, tone: 'spend' });
+      rows.push({ label: 'Everyday spending', value: -metrics.funSpent, tone: 'spend' });
     }
     rows.push({ label: 'Left to spend', value: metrics.availableRaw, tone: 'left' });
 
-    dom.budgetWaterfall.innerHTML = rows.map(row => {
-      const prefix = row.value < 0 ? '−' : '';
+    dom.budgetWaterfall.innerHTML = rows.map(row => `
+      <div class="calc-row ${row.tone}">
+        <span>${escapeHtml(row.label)}${row.canRemove ? '<button type="button" class="link" data-remove-carry>Remove</button>' : ''}</span>
+        <span>${row.value < 0 ? '−' : ''}${formatMoney(row.value)}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderCategoryBars(metrics) {
+    const totals = metrics.categoryTotals;
+    const known = state.categories.map(cat => ({
+      cat, name: cat.name, spent: metrics.categoryTotalsById[cat.id] || totals[cat.name] || 0, limit: metrics.isAllTime ? 0 : (cat.budgetLimit || 0)
+    }));
+    // Spending filed under a category that no longer exists. Renamed ones still match by id.
+    const isKnown = (name) => state.categories.some(c => c.name === name ||
+      state.transactions.some(t => t.category === name && t.categoryId === c.id));
+    const others = Object.keys(totals).filter(name => !isKnown(name)).map(name => ({
+      cat: { icon: 'tag', color: '#8B5CF6' }, name, spent: totals[name], limit: 0
+    }));
+    const rows = [...known, ...others].filter(r => r.spent > 0).sort((a, b) => b.spent - a.spent);
+
+    if (rows.length === 0) {
+      dom.categoryBarsList.innerHTML = '<p class="empty">No spending yet.</p>';
+      return;
+    }
+    const largest = rows[0].spent;
+    dom.categoryBarsList.innerHTML = rows.map(r => {
+      const over = r.limit > 0 && r.spent > r.limit;
+      const width = Math.min(100, (r.spent / (r.limit > 0 ? r.limit : largest)) * 100);
+      let note = `${Math.round((r.spent / metrics.spent) * 100)}% of spending`;
+      if (r.limit > 0) {
+        note = over ? `${formatMoney(r.spent - r.limit)} over ${formatMoney(r.limit)}` : `${formatMoney(r.limit - r.spent)} left of ${formatMoney(r.limit)}`;
+      }
       return `
-        <div class="waterfall-row ${row.tone}">
-          <span class="waterfall-label">${escapeHtml(row.label)}${row.canRemove ? ' <button type="button" class="text-link-btn" data-remove-carry>Remove</button>' : ''}</span>
-          <span class="waterfall-val">${prefix}${sym}${Math.abs(row.value).toFixed(2)}</span>
-        </div>
-      `;
+        <button type="button" class="row" data-cat-name="${escapeHtml(r.name)}">
+          <span class="bubble" style="--c: ${r.cat.color}">${getIconSvg(r.cat.icon || 'tag')}</span>
+          <span class="row-text">
+            <strong>${escapeHtml(r.name)}</strong><small class="${over ? 'neg' : ''}">${note}</small>
+            <span class="meter ${over ? 'over' : ''}" style="--c: ${r.cat.color}; display: block"><div style="width: ${width}%"></div></span>
+          </span>
+          <span class="row-end"><strong>${formatMoney(r.spent)}</strong></span>
+        </button>`;
     }).join('');
   }
 
-  function renderCategoryBudgetMeters(categoryTotals, categoryTotalsById = {}) {
-    let html = '';
-    const sym = state.settings.currency;
-
-    state.categories.forEach(cat => {
-      const spent = categoryTotalsById[cat.id] || categoryTotals[cat.name] || 0;
-      const limit = cat.budgetLimit || 200;
-      const percent = limit > 0 ? Math.round((spent / limit) * 100) : 0;
-      const fillWidth = Math.min(100, percent);
-      const reserved = isCategoryReserved(cat);
-
-      let statusClass = 'safe';
-      let statusText = `${sym}${(limit - spent).toFixed(2)} left`;
-      let barBg = cat.color;
-
-      if (spent > limit) {
-        statusClass = 'over';
-        statusText = `+${sym}${(spent - limit).toFixed(2)} over limit`;
-        barBg = '#F43F5E';
-      } else if (percent >= 80) {
-        statusClass = 'warn';
-        statusText = `${sym}${(limit - spent).toFixed(2)} left (${percent}%)`;
-        barBg = '#F59E0B';
-      }
-
-      html += `
-        <div class="cat-budget-meter">
-          <div class="cat-budget-header">
-            <div class="cat-budget-left">
-              <div class="cat-budget-icon" style="color: ${cat.color}; background: ${cat.color}18;">
-                ${getIconSvg(cat.icon || 'tag')}
-              </div>
-              <span class="cat-budget-name">${escapeHtml(cat.name)}${reserved ? '<span class="reserved-badge">Held from daily</span>' : ''}</span>
-            </div>
-            <div class="cat-budget-numbers">
-              <span class="cat-budget-spent">${sym}${spent.toFixed(2)}</span>
-              <span class="cat-budget-limit">/ ${sym}${limit}</span>
-            </div>
-          </div>
-          <div class="cat-budget-track">
-            <div class="cat-budget-fill" style="width: ${fillWidth}%; background: ${barBg};"></div>
-          </div>
-          <div class="cat-budget-footer">
-            <span class="cat-budget-percent">${percent}% spent</span>
-            <span class="cat-budget-remaining ${statusClass}">${statusText}</span>
-          </div>
-        </div>
-      `;
-    });
-
-    if (dom.categoryBudgetMeters) {
-      dom.categoryBudgetMeters.innerHTML = html;
-    }
-  }
-
-  function renderDonutChart(categoryTotals, totalSpent) {
-    dom.donutTotalAmount.textContent = `${state.settings.currency}${Math.round(totalSpent)}`;
-
-    const entries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
-    if (entries.length === 0 || totalSpent === 0) {
-      dom.categoryDonutChart.innerHTML = `
-        <circle cx="100" cy="100" r="70" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="24"></circle>
-      `;
-      return;
-    }
-
-    const radius = 70;
-    const circumference = 2 * Math.PI * radius;
-    let accumulatedAngle = 0;
-    let svgContent = '';
-
-    entries.forEach(([catName, amount]) => {
-      const percentage = amount / totalSpent;
-      const strokeDash = percentage * circumference;
-      const rotation = (accumulatedAngle * 360) - 90;
-
-      const catObj = state.categories.find(c => c.name === catName) || { color: '#6366F1' };
-
-      svgContent += `
-        <circle cx="100" cy="100" r="${radius}" fill="none"
-          stroke="${catObj.color}" stroke-width="24"
-          stroke-dasharray="${strokeDash} ${circumference}"
-          transform="rotate(${rotation} 100 100)"
-          stroke-linecap="round"
-          style="transition: stroke-dasharray 600ms ease;"
-        ></circle>
-      `;
-
-      accumulatedAngle += percentage;
-    });
-
-    dom.categoryDonutChart.innerHTML = svgContent;
-  }
-
-  function renderCategoryBars(categoryTotals, totalSpent, isAllTime = false) {
-    const entries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
-    if (entries.length === 0) {
-      const emptyMsg = isAllTime
-        ? 'No expenses recorded yet.'
-        : 'No expenses recorded this month yet.';
-      dom.categoryBarsList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.82rem; text-align: center;">${emptyMsg}</div>`;
-      return;
-    }
-
-    let html = '';
-    entries.forEach(([catName, amount]) => {
-      const catObj = state.categories.find(c => c.name === catName) || { icon: 'tag', color: '#10B981' };
-      const percent = totalSpent > 0 ? Math.round((amount / totalSpent) * 100) : 0;
-
-      html += `
-        <button type="button" class="cat-bar-item" data-cat-name="${escapeHtml(catName)}" title="See these transactions">
-          <div class="cat-bar-header">
-            <span class="cat-bar-label">
-              <span style="color: ${catObj.color}; display: flex; align-items: center;">${getIconSvg(catObj.icon || 'tag')}</span>
-              <span>${escapeHtml(catName)}</span>
-            </span>
-            <span class="cat-bar-amount">${state.settings.currency}${amount.toFixed(2)} (${percent}%)</span>
-          </div>
-          <div class="cat-bar-track">
-            <div class="cat-bar-fill" style="width: ${percent}%; background: ${catObj.color};"></div>
-          </div>
-        </button>
-      `;
-    });
-
-    dom.categoryBarsList.innerHTML = html;
-    dom.categoryBarsList.querySelectorAll('.cat-bar-item').forEach(btn => {
-      btn.addEventListener('click', () => showCategoryInHistory(btn.getAttribute('data-cat-name')));
-    });
-  }
-
   function renderPaymentBreakdown(methodTotals) {
-    const entries = Object.entries(methodTotals);
-    if (entries.length === 0) {
-      dom.methodBreakdownRow.innerHTML = '<div style="color: var(--text-muted); font-size: 0.8rem;">No payment data yet.</div>';
-      return;
-    }
-
-    let html = '';
-    entries.forEach(([method, amount]) => {
-      html += `
-        <div class="method-stat-card">
-          <span class="method-name">${escapeHtml(method)}</span>
-          <span class="method-val">${state.settings.currency}${amount.toFixed(2)}</span>
-        </div>
-      `;
-    });
-
-    dom.methodBreakdownRow.innerHTML = html;
+    const entries = Object.entries(methodTotals).sort((a, b) => b[1] - a[1]);
+    dom.methodBreakdownRow.innerHTML = entries.length === 0
+      ? '<p class="empty">No spending yet.</p>'
+      : entries.map(([method, amount]) => `
+        <div class="row plain">
+          <span class="row-text">${method === 'Auto' ? 'Logged automatically' : escapeHtml(method)}</span>
+          <span class="row-end"><strong>${formatMoney(amount)}</strong></span>
+        </div>`).join('');
   }
 
-  function renderUpcomingBills(year, monthIndex) {
-    if (!dom.upcomingBillsList) return;
-
-    const now = new Date();
-    const y = typeof year === 'number' ? year : now.getFullYear();
-    const m = typeof monthIndex === 'number' ? monthIndex : now.getMonth();
-    const upcoming = getUncommittedRecurringForMonth(y, m);
-    const sym = state.settings.currency;
-    const todayStr = localDateStr();
-    const isCurrent = y === now.getFullYear() && m === now.getMonth();
-
-    if (dom.upcomingBillsCount) {
-      if (isCurrent) {
-        dom.upcomingBillsCount.textContent = `${upcoming.items.length} this month`;
-      } else {
-        const shortLabel = new Date(y, m, 1).toLocaleString('default', { month: 'short' });
-        dom.upcomingBillsCount.textContent = `${upcoming.items.length} in ${shortLabel}`;
-      }
-    }
-
-    if (upcoming.items.length === 0) {
-      dom.upcomingBillsList.innerHTML = '<div class="upcoming-bills-empty">No upcoming bills this month. Add paychecks or bills in History \u003e Bills &amp; Paychecks.</div>';
-      return;
-    }
-
-    let html = '';
-    upcoming.items.forEach(item => {
-      const isIncome = item.type === 'income';
-      const prefix = isIncome ? '+' : '-';
-      const amountClass = isIncome ? 'upcoming-bill-amount income' : 'upcoming-bill-amount expense';
-      const isPastDue = item.date < todayStr && !item.posted;
-      let itemClass = 'upcoming-bill-item';
-      if (item.posted) itemClass += ' posted';
-      else if (isPastDue && isCurrent) itemClass += ' past-due';
-
-      const dateObj = parseLocalDate(item.date);
-      const dateLabel = dateObj.toLocaleDateString('default', { month: 'short', day: 'numeric' });
-
-      html += `
-        <div class="${itemClass}">
-          <div class="upcoming-bill-left">
-            <span class="upcoming-bill-date">${dateLabel}</span>
-            <span class="upcoming-bill-name">${escapeHtml(item.title)}${item.posted ? ' \u2713' : ''}</span>
-          </div>
-          <span class="${amountClass}">${prefix}${sym}${item.amount.toFixed(2)}</span>
-        </div>
-      `;
-    });
-
-    dom.upcomingBillsList.innerHTML = html;
+  // What is still scheduled this month, soonest first
+  function renderUpcomingBills() {
+    const items = getUncommittedRecurringThisMonth().items.filter(i => !i.posted);
+    dom.upcomingBillsCard.classList.toggle('hidden', items.length === 0);
+    dom.upcomingBillsTitle.textContent = `Still to come in ${formatMonthName(currentMonthKey())}`;
+    dom.upcomingBillsList.innerHTML = items.map(item => `
+      <div class="row plain">
+        <span class="row-text"><strong>${escapeHtml(item.title)}</strong></span>
+        <small>${formatDateFriendly(item.date)}</small>
+        <span class="row-end"><strong class="${item.type === 'income' ? 'pos' : ''}">${item.type === 'income' ? '+' : ''}${formatMoney(item.amount)}</strong></span>
+      </div>`).join('');
   }
 
   // ============================================================================
@@ -2787,18 +2312,17 @@
     const card = dom.monthCloseCard;
     card.classList.add('hidden');
     card.innerHTML = '';
-    if (!isAnalyticsLiveMonth()) return;
 
     const undecidedOverspend = state.settings.autoRollOverspend === false &&
       !state.dismissedOverspends.includes(prev) && !state.monthClose.carryAccepted.includes(prev);
     const over = undecidedOverspend ? getMonthOverspend(prev) : 0;
     if (over > 0) {
       card.innerHTML = `
-        <h3 class="card-subtitle">You went ${formatMoney(over)} over in ${prevName}</h3>
-        <p class="month-close-desc">Take it off this month's left to spend?</p>
-        <div class="month-close-actions">
-          <button type="button" class="action-btn primary-btn" data-close-action="carry">Take it off</button>
-          <button type="button" class="action-btn outline-btn" data-close-action="nocarry">Don't</button>
+        <h2>You went ${formatMoney(over)} over in ${prevName}</h2>
+        <p>Take it off this month's left to spend?</p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" data-close-action="carry">Take it off</button>
+          <button type="button" class="btn quiet" data-close-action="nocarry">Don't</button>
         </div>`;
       card.classList.remove('hidden');
       return;
@@ -2811,21 +2335,21 @@
       ? pots.map(p => `<option value="${escapeHtml(p.id)}" ${p.isDefault ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')
       : '<option value="new">Emergency fund (new pot)</option>';
     card.innerHTML = `
-      <h3 class="card-subtitle">You had ${formatMoney(leftover.amount)} left in ${prevName}</h3>
-      <p class="month-close-desc">Put it in a pot. This won't change what you can spend this month.</p>
+      <h2>You had ${formatMoney(leftover.amount)} left in ${prevName}</h2>
+      <p>Put it in a pot. This won't change what you can spend this month.</p>
       <div class="form-row">
-        <div class="form-group flex-1">
-          <label for="leftoverAmountInput" class="form-label">Amount</label>
-          <input type="number" id="leftoverAmountInput" class="form-input" min="0.01" max="${leftover.amount}" step="0.01" value="${leftover.amount.toFixed(2)}">
+        <div class="field">
+          <label for="leftoverAmountInput">Amount</label>
+          <input type="number" id="leftoverAmountInput" min="0.01" max="${leftover.amount}" step="0.01" value="${leftover.amount.toFixed(2)}">
         </div>
-        <div class="form-group flex-1">
-          <label for="leftoverPotSelect" class="form-label">Pot</label>
-          <select id="leftoverPotSelect" class="form-input select-input">${options}</select>
+        <div class="field">
+          <label for="leftoverPotSelect">Pot</label>
+          <select id="leftoverPotSelect">${options}</select>
         </div>
       </div>
-      <div class="month-close-actions">
-        <button type="button" class="action-btn primary-btn" data-close-action="sweep">Put in pot</button>
-        <button type="button" class="action-btn outline-btn" data-close-action="skip">Skip</button>
+      <div class="btn-row">
+        <button type="button" class="btn primary" data-close-action="sweep">Put in pot</button>
+        <button type="button" class="btn quiet" data-close-action="skip">Skip</button>
       </div>`;
     card.classList.remove('hidden');
   }
@@ -2918,37 +2442,30 @@
         <span>${m.amount > 0
           ? `Move <strong>${formatMoney(m.amount)}</strong> to ${escapeHtml(m.account)}`
           : `Move <strong>${formatMoney(m.amount)}</strong> back from ${escapeHtml(m.account)}`}</span>
-        <button type="button" class="action-btn primary-btn" data-move-account="${escapeHtml(m.account)}">I moved it</button>
+        <button type="button" class="btn primary" data-move-account="${escapeHtml(m.account)}">I moved it</button>
       </div>
     `).join('');
 
     dom.savingsGoalsList.innerHTML = pots.map(pot => {
-      const color = pot.color || '#10B981';
       const target = pot.targetAmount || 0;
       const percent = target > 0 ? Math.min(100, Math.floor((pot.savedAmount / target) * 100)) : 0;
       return `
-        <div class="goal-item-card ${pot.completed ? 'completed' : ''}">
-          <div class="goal-header">
-            <div class="goal-left">
-              <div class="goal-icon-box" style="background: ${color}20; color: ${color};">${getIconSvg(pot.icon || 'dollar')}</div>
-              <div class="goal-title-col">
-                <span class="goal-name">${escapeHtml(pot.name)}</span>
-                <span class="goal-month-tag">${escapeHtml(pot.account || DEFAULT_POT_ACCOUNT)}${pot.isDefault ? ' · gets leftovers' : ''}</span>
-              </div>
-            </div>
-            <div class="goal-right-metrics">
-              <span class="goal-amount-main">${formatMoney(pot.savedAmount)}</span>
-              ${target > 0 ? `<span class="goal-amount-sub">of ${formatMoney(target)}</span>` : ''}
-            </div>
+        <div class="card pot">
+          <div class="row">
+            <span class="bubble" style="--c: ${pot.color || '#10B981'}">${getIconSvg(pot.icon || 'dollar')}</span>
+            <span class="row-text">
+              <strong>${escapeHtml(pot.name)}</strong>
+              <small>${escapeHtml(pot.account || DEFAULT_POT_ACCOUNT)}${pot.isDefault ? ' · gets leftovers' : ''}</small>
+            </span>
+            <span class="row-end"><strong>${formatMoney(pot.savedAmount)}</strong>${target > 0 ? `<small>of ${formatMoney(target)}</small>` : ''}</span>
           </div>
-          ${target > 0 ? `<div class="goal-track"><div class="goal-bar-fill" style="width: ${percent}%; background: ${color};"></div></div>` : ''}
-          <div class="goal-meta-row">
-            <span class="goal-remaining-txt ${pot.completed ? 'complete' : ''}">${describePotPlan(pot)}</span>
-          </div>
-          <div class="pot-actions">
-            <button type="button" class="rec-btn-small" data-action="contribute" data-goal-id="${escapeHtml(pot.id)}">Add or take out</button>
-            <button type="button" class="rec-btn-small" data-action="edit" data-goal-id="${escapeHtml(pot.id)}">Edit</button>
-            <button type="button" class="rec-btn-small" data-action="delete" data-goal-id="${escapeHtml(pot.id)}">Delete</button>
+          ${target > 0 ? `<div class="meter" style="--c: ${pot.color || '#10B981'}"><div style="width: ${percent}%"></div></div>` : ''}
+          <div class="pot-foot">
+            <small>${describePotPlan(pot)}</small>
+            <div>
+              <button type="button" class="btn quiet" data-action="edit" data-goal-id="${escapeHtml(pot.id)}">Edit</button>
+              <button type="button" class="btn soft" data-action="contribute" data-goal-id="${escapeHtml(pot.id)}">Add or take out</button>
+            </div>
           </div>
         </div>
       `;
@@ -2959,75 +2476,21 @@
   // RECURRING SUMMARY (History > Recurring sub-tab)
   // ============================================================================
   function renderRecurringSummary() {
-    const sym = state.settings.currency;
-    let monthlyExpense = 0;
-    let monthlyIncome = 0;
-
-    (state.recurringRules || []).forEach(r => {
-      if (!r.active) return;
-      const monthlyEquiv = getMonthlyEquivalent(r);
-
-      if (r.type === 'income') {
-        monthlyIncome += monthlyEquiv;
-      } else {
-        monthlyExpense += monthlyEquiv;
-      }
+    let out = 0;
+    let income = 0;
+    (state.recurringRules || []).filter(r => r.active).forEach(r => {
+      if (r.type === 'income') income += getMonthlyEquivalent(r);
+      else out += getMonthlyEquivalent(r);
     });
-
-    const net = monthlyIncome - monthlyExpense;
-
-    if (dom.recSummaryExpense) {
-      dom.recSummaryExpense.textContent = `-${sym}${monthlyExpense.toFixed(2)}`;
-    }
-    if (dom.recSummaryIncome) {
-      dom.recSummaryIncome.textContent = `+${sym}${monthlyIncome.toFixed(2)}`;
-    }
-    if (dom.recSummaryNet) {
-      const sign = net >= 0 ? '+' : '-';
-      dom.recSummaryNet.textContent = `${sign}${sym}${Math.abs(net).toFixed(2)}`;
-      dom.recSummaryNet.style.color = net >= 0 ? 'var(--primary-light)' : 'var(--accent-rose)';
-    }
+    dom.recSummaryExpense.textContent = formatMoney(out);
+    dom.recSummaryIncome.textContent = formatMoney(income);
+    dom.recSummaryYear.textContent = formatMoney(out * 12);
+    renderUpcomingBills();
   }
 
   // ============================================================================
   // HISTORY SUB-TAB SWITCHING
   // ============================================================================
-  function setupHistorySubTabs() {
-    const tabs = [dom.subtabTransactions, dom.subtabRecurring];
-    const views = {
-      transactions: dom.historySubviewTransactions,
-      recurring: dom.historySubviewRecurring
-    };
-
-    tabs.forEach(tab => {
-      if (!tab) return;
-      tab.addEventListener('click', () => {
-        triggerHaptic(14);
-        const target = tab.getAttribute('data-subtab');
-
-        tabs.forEach(t => {
-          if (t) {
-            t.classList.remove('active');
-            t.setAttribute('aria-selected', 'false');
-          }
-        });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-
-        Object.values(views).forEach(v => {
-          if (v) v.classList.remove('active-subview');
-        });
-        if (views[target]) {
-          views[target].classList.add('active-subview');
-        }
-
-        if (target === 'recurring') {
-          renderRecurringList();
-          renderRecurringSummary();
-        }
-      });
-    });
-  }
 
   // ============================================================================
   // EDIT TRANSACTION MODAL
@@ -3064,7 +2527,6 @@
     });
 
     dom.editTxModal.classList.remove('hidden');
-    dom.editTxAmount.focus();
   }
 
   function populateEditCategories() {
@@ -3076,11 +2538,14 @@
   }
 
   function setupEditTransactionModal() {
-    if (dom.closeEditTxModalBtn) {
-      dom.closeEditTxModalBtn.addEventListener('click', () => {
-        dom.editTxModal.classList.add('hidden');
-      });
-    }
+    dom.transactionsFeed.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-tx-id]');
+      if (row) openEditTransactionModal(row.dataset.txId);
+    });
+    dom.deleteTxBtn.addEventListener('click', () => {
+      dom.editTxModal.classList.add('hidden');
+      deleteTransaction(dom.editTxId.value);
+    });
 
     // Type toggle
     if (dom.editTxTypeChips) {
@@ -3203,7 +2668,7 @@
       const isNew = !editingPot();
       dom.goalMonthlyContributionGroup.classList.toggle('hidden', plan.mode !== 'monthly');
       dom.goalTargetMonthGroup.classList.toggle('hidden', plan.mode !== 'date');
-      dom.goalTargetLabel.textContent = plan.mode === 'date' ? 'Target amount' : 'Target amount (optional)';
+      dom.goalTargetLabel.textContent = plan.mode === 'date' ? 'Target amount' : 'Target (optional)';
       dom.goalStartNowGroup.classList.toggle('hidden', !isNew || plan.mode === 'none');
 
       let hint = '';
@@ -3247,9 +2712,10 @@
       dom.editingGoalId.value = pot ? pot.id : '';
       dom.savingsGoalModalTitle.textContent = pot ? 'Edit pot' : 'New pot';
       dom.goalPresetGroup.classList.toggle('hidden', !!pot);
+      dom.deletePotBtn.classList.toggle('hidden', !pot);
       dom.goalNameInput.value = p.name;
       dom.goalAccountInput.value = p.account;
-      dom.goalSavedLabel.textContent = pot ? 'In this pot now' : 'Already in that account for this';
+      dom.goalSavedLabel.textContent = pot ? 'In this pot' : 'Already saved';
       dom.goalSavedAmountInput.value = p.savedAmount || (pot ? 0 : '');
       dom.goalModeSelect.value = p.mode;
       dom.goalMonthlyContributionInput.value = p.monthlyContribution || '';
@@ -3343,14 +2809,18 @@
       const action = btn.getAttribute('data-action');
       if (action === 'contribute') openContributeModal(pot);
       else if (action === 'edit') openPotModal(pot);
-      else if (action === 'delete') {
-        triggerHaptic(20);
-        const undo = snapshotSavings();
-        state.savingsGoals = state.savingsGoals.filter(p => p !== pot);
-        ensureDefaultPot();
-        refreshSavings();
-        showToast('Pot deleted', `${pot.name} is no longer tracked`, 'trash', { label: 'Undo', onClick: undo });
-      }
+    });
+
+    dom.deletePotBtn.addEventListener('click', () => {
+      const pot = editingPot();
+      if (!pot) return;
+      triggerHaptic(20);
+      const undo = snapshotSavings();
+      state.savingsGoals = state.savingsGoals.filter(p => p !== pot);
+      ensureDefaultPot();
+      dom.savingsGoalModal.classList.add('hidden');
+      refreshSavings();
+      showToast('Pot deleted', `${pot.name} is no longer tracked`, 'trash', { label: 'Undo', onClick: undo });
     });
 
     // "I moved it"
@@ -3438,95 +2908,93 @@
     // Reminder on the Speed Add screen
     dom.savingsNotice.addEventListener('click', () => {
       triggerHaptic(12);
-      state.analyticsTimeframe = 'month';
-      state.analyticsMonthKey = currentMonthKey();
-      switchView('view-analytics');
-      const target = dom.monthCloseCard.classList.contains('hidden') ? dom.savingsGoalsCard : dom.monthCloseCard;
-      target.scrollIntoView({ block: 'start' });
+      switchView('view-savings');
     });
 
-    dom.closeSavingsGoalModalBtn.addEventListener('click', () => dom.savingsGoalModal.classList.add('hidden'));
-    dom.closeContributeModalBtn.addEventListener('click', () => dom.goalContributeModal.classList.add('hidden'));
-    [dom.savingsGoalModal, dom.goalContributeModal].forEach(modal => {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.add('hidden');
-      });
-    });
   }
 
   // ============================================================================
   // SETTINGS & CATEGORY BUDGET LIMITS LIST
   // ============================================================================
+  function describeBudget(cat, metrics) {
+    const spent = metrics.categoryTotalsById[cat.id] || metrics.categoryTotals[cat.name] || 0;
+    const held = metrics.reservedBreakdown.find(r => r.id === cat.id);
+    if (held) return `${formatMoney(spent)} spent, ${formatMoney(held.leftover)} still held`;
+    return `${formatMoney(spent)} spent this month`;
+  }
+
+  // Keeps the open sheet's figures live without rebuilding its inputs
+  function renderBudgetSheetTotals(metrics) {
+    dom.budgetsLeft.textContent = `${metrics.availableRaw < -0.004 ? '-' : ''}${formatMoney(metrics.availableRaw)}`;
+    dom.budgetsBills.textContent = formatMoney(metrics.unpostedRecurringExpenses);
+    dom.budgetsPots.textContent = `${metrics.savingsReserved < 0 ? '-' : ''}${formatMoney(metrics.savingsReserved)}`;
+    dom.categoryLimitsEditorList.querySelectorAll('[data-budget-note]').forEach(el => {
+      const cat = state.categories.find(c => c.id === el.dataset.budgetNote);
+      if (cat) el.textContent = describeBudget(cat, metrics);
+    });
+  }
+
   function renderCategoryLimitsEditor() {
-    let html = '';
-    const sym = state.settings.currency;
-
-    state.categories.forEach(cat => {
-      const reserved = isCategoryReserved(cat);
-      html += `
-        <div class="category-limit-row" data-category-id="${cat.id}">
-          <div class="cat-limit-info">
-            <div class="cat-limit-icon" style="color: ${cat.color}; background: ${cat.color}18;">
-              ${getIconSvg(cat.icon || 'tag')}
-            </div>
-            <div class="cat-limit-text">
-              <span class="cat-limit-name">${escapeHtml(cat.name)}</span>
-              <label class="hold-daily-toggle">
-                <input type="checkbox" class="hold-daily-checkbox" data-category-id="${cat.id}" ${reserved ? 'checked' : ''}>
-                Hold from daily
-              </label>
-            </div>
-          </div>
-          <div class="cat-limit-input-wrap">
-            <span class="cat-limit-symbol">${sym}</span>
-            <input type="number" class="cat-limit-input" data-category-id="${cat.id}" value="${cat.budgetLimit || 0}" min="0" step="25">
-          </div>
+    dom.categoryLimitsEditorList.innerHTML = state.categories.map(cat => `
+      <div class="budget-row">
+        <div class="budget-line">
+          <span class="bubble" style="--c: ${cat.color}">${getIconSvg(cat.icon || 'tag')}</span>
+          <span class="row-text"><strong>${escapeHtml(cat.name)}</strong><small data-budget-note="${escapeHtml(cat.id)}"></small></span>
+          <label class="amount"><span>${escapeHtml(state.settings.currency)}</span>
+            <input type="number" data-budget-for="${escapeHtml(cat.id)}" value="${cat.budgetLimit || 0}" min="0" step="0.01" inputmode="decimal" aria-label="${escapeHtml(cat.name)} monthly budget">
+          </label>
         </div>
-      `;
-    });
+        <label class="toggle-row"><span>Hold back</span>
+          <input type="checkbox" class="switch" data-hold-for="${escapeHtml(cat.id)}" ${isCategoryReserved(cat) ? 'checked' : ''} aria-label="Hold back ${escapeHtml(cat.name)}">
+        </label>
+      </div>
+    `).join('');
+    renderBudgetSheetTotals(getMonthBudgetModel());
+  }
 
-    dom.categoryLimitsEditorList.innerHTML = html;
-
-    dom.categoryLimitsEditorList.querySelectorAll('.cat-limit-input').forEach(input => {
-      input.addEventListener('change', (e) => {
-        const catId = input.getAttribute('data-category-id');
-        const newLimit = parseFloat(e.target.value) || 0;
-        const targetCat = state.categories.find(c => c.id === catId);
-        if (targetCat) {
-          triggerHaptic(14);
-          targetCat.budgetLimit = newLimit;
-          saveCategories();
-          renderCategoryBudgetMeters(getMonthSpendMetrics().categoryTotals, getMonthSpendMetrics().categoryTotalsById);
-          scheduleSettingsPushToSheets(30);
-          showToast('Limit Updated', `${targetCat.name} limit set to ${sym}${newLimit}`, 'check');
-        }
+  function setupBudgetSheet() {
+    document.querySelectorAll('[data-open-budgets]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        triggerHaptic(14);
+        renderCategoryLimitsEditor();
+        dom.budgetsModal.classList.remove('hidden');
       });
     });
+    dom.budgetsModal.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-goto]');
+      if (!link) return;
+      dom.budgetsModal.classList.add('hidden');
+      switchView(link.dataset.goto);
+    });
 
-    dom.categoryLimitsEditorList.querySelectorAll('.hold-daily-checkbox').forEach(box => {
-      box.addEventListener('change', () => {
-        const catId = box.getAttribute('data-category-id');
-        const ids = getReservedCategoryIds();
-        if (box.checked && !ids.includes(catId)) ids.push(catId);
-        if (!box.checked) {
-          const idx = ids.indexOf(catId);
-          if (idx >= 0) ids.splice(idx, 1);
-        }
-        state.settings.reservedCategoryIds = ids;
-        saveSettings();
-        triggerHaptic(12);
-        renderGlanceBar();
-        renderAnalytics();
-        scheduleSettingsPushToSheets(30);
-        const cat = state.categories.find(c => c.id === catId);
-        showToast(box.checked ? 'Held from daily' : 'Counts as daily', cat ? cat.name : 'Category', 'check');
-      });
+    const refresh = () => {
+      renderGlanceBar();
+      renderAnalytics();
+      scheduleSettingsPushToSheets(30);
+    };
+    dom.categoryLimitsEditorList.addEventListener('input', (e) => {
+      const cat = state.categories.find(c => c.id === e.target.dataset.budgetFor);
+      if (!cat) return;
+      cat.budgetLimit = Math.max(0, parseFloat(e.target.value) || 0);
+      saveCategories();
+      refresh();
+    });
+    dom.categoryLimitsEditorList.addEventListener('change', (e) => {
+      const id = e.target.dataset.holdFor;
+      if (!id) return;
+      triggerHaptic(12);
+      const held = state.categories.filter(isCategoryReserved).map(c => c.id).filter(c => c !== id);
+      if (e.target.checked) held.push(id);
+      state.settings.reservedCategoryIds = held;
+      state.settings.reservedExact = true;
+      saveSettings();
+      refresh();
     });
   }
 
   function loadSettingsIntoDom() {
     if (dom.monthlyIncomeInput) {
-      dom.monthlyIncomeInput.value = state.settings.expectedIncome || 3500;
+      dom.monthlyIncomeInput.value = state.settings.expectedIncome;
     }
     if (dom.currencySelect) {
       dom.currencySelect.value = state.settings.currency;
@@ -3582,84 +3050,166 @@
     }
   }
 
-  function saveGoogleSheetsUrl() {
-    triggerHaptic(15);
-    const url = dom.sheetsWebhookInput.value.trim();
-    state.settings.sheetsUrl = url;
-    saveSettings();
+  // Version of google-sheets-script.js this app expects. Bump both together.
+  const SHEET_SCRIPT_VERSION = 'v6';
+  const SHEET_URL_PATTERN = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+  const HOSTED_APP_URL = 'https://novelben.github.io/budgie/';
 
-    if (url) {
-      showCallout('Google Sheets Webhook saved! Testing connection...', 'success');
-      testGoogleSheetsConnection();
-    } else {
-      showCallout('Webhook removed. Operating in 100% local mode.', 'success');
-      updateSyncStatusBadge('local');
+  // Ask the script to identify itself. Rejects if the link is not a working Budgie script.
+  async function readSheetScript(url) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 20000);
+    try {
+      const response = await fetch(url, { signal: abort.signal });
+      const data = await response.json();
+      if (!/budgie/i.test(data.service || '')) throw new Error('Not a Budgie script');
+      return data;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
-  async function testGoogleSheetsConnection() {
-    triggerHaptic(15);
-    const url = state.settings.sheetsUrl;
-    if (!url) {
-      showCallout('Please enter a Google Apps Script Web App URL first.', 'error');
-      return;
+  async function connectSheet(rawUrl) {
+    const url = (rawUrl || '').trim();
+    if (!SHEET_URL_PATTERN.test(url)) {
+      showCallout('That isn\'t a web app link. It should start with https://script.google.com and end in /exec.', 'error');
+      return false;
     }
-
-    showCallout('Testing connection to Google Sheets...', 'success');
-
+    if (!navigator.onLine) {
+      showCallout('You\'re offline. Try again when you have a connection.', 'error');
+      return false;
+    }
+    showCallout('Checking the link…', 'success');
+    let script;
     try {
-      await fetch(url, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'ping',
-          timestamp: new Date().toISOString()
-        })
-      });
-
-      // Immediately push settings to create the "Settings" tab in their sheet!
-      flushPendingSettingsSync();
-      showCallout('Connection successful! Google Sheet linked & "Settings" tab created.', 'success');
-      updateSyncStatusBadge('online');
+      script = await readSheetScript(url);
     } catch (err) {
-      showCallout('Connection failed: ' + err.message, 'error');
-      updateSyncStatusBadge('error');
+      showCallout('That link didn\'t answer. In Google, check that access is set to Anyone, then copy the link again.', 'error');
+      return false;
     }
+    state.settings.sheetsUrl = url;
+    saveSettings();
+    dom.sheetsWebhookInput.value = url;
+    updateSyncStatusBadge('online');
+    await pullSettingsFromSheets(false);
+    flushPendingSettingsSync();
+    dom.sheetsSetup.open = false;
+    showCallout('Connected. New transactions will appear in your sheet.', 'success');
+    paintSheetsCard(script.version);
+    return true;
+  }
+
+  function paintSheetsCard(version) {
+    const connected = !!state.settings.sheetsUrl;
+    dom.sheetsConnected.classList.toggle('hidden', !connected);
+    dom.sheetsIntro.classList.toggle('hidden', connected);
+    dom.disconnectSheetBtn.classList.toggle('hidden', !connected);
+    dom.sheetsSetupSummary.textContent = connected ? 'Update the script or change the link' : 'Set it up';
+    if (!version) dom.sheetScriptStatus.textContent = 'Connected';
+    else if (version === SHEET_SCRIPT_VERSION) dom.sheetScriptStatus.textContent = 'Connected. Your script is up to date.';
+    else dom.sheetScriptStatus.textContent = 'Connected. A newer script is available below.';
+  }
+
+  async function refreshSheetsCard() {
+    paintSheetsCard();
+    const url = state.settings.sheetsUrl;
+    if (!url || !navigator.onLine) return;
+    try {
+      const script = await readSheetScript(url);
+      if (state.settings.sheetsUrl === url) paintSheetsCard(script.version || 'unknown');
+    } catch (err) {
+      if (state.settings.sheetsUrl === url) dom.sheetScriptStatus.textContent = 'Connected, but your sheet isn\'t answering right now.';
+    }
+  }
+
+  async function shareSheetSetup() {
+    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    const base = local ? HOSTED_APP_URL : location.origin + location.pathname;
+    const link = `${base}#sheet=${encodeURIComponent(state.settings.sheetsUrl)}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Budgie setup link', url: link });
+      } else {
+        await navigator.clipboard.writeText(link);
+      }
+      showCallout('Open the link on your other device to connect it. Keep it private: anyone with it can write to your sheet.', 'success');
+    } catch (err) {
+      if (err.name !== 'AbortError') showCallout('Couldn\'t copy the setup link.', 'error');
+    }
+  }
+
+  // A setup link from another device: always ask before sending data anywhere new
+  async function acceptSetupLink() {
+    const match = location.hash.match(/^#sheet=(.+)$/);
+    if (!match) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    let url = '';
+    try { url = decodeURIComponent(match[1]); } catch (err) { return; }
+    if (!SHEET_URL_PATTERN.test(url) || url === state.settings.sheetsUrl) return;
+    const ok = window.confirm('Connect Budgie to the Google Sheet in this link? Your transactions will be sent there. Only continue if you made this link yourself.');
+    if (!ok) return;
+    switchView('view-settings');
+    dom.sheetsCard.scrollIntoView({ block: 'nearest' });
+    await connectSheet(url);
+  }
+
+  function setupSheets() {
+    dom.saveSheetUrlBtn.addEventListener('click', () => {
+      triggerHaptic(15);
+      connectSheet(dom.sheetsWebhookInput.value);
+    });
+    dom.pasteSheetUrlBtn.addEventListener('click', async () => {
+      triggerHaptic(15);
+      try {
+        const text = await navigator.clipboard.readText();
+        dom.sheetsWebhookInput.value = text.trim();
+        connectSheet(text);
+      } catch (err) {
+        showCallout('Budgie can\'t read your clipboard here. Paste the link into the box below.', 'error');
+        dom.sheetsWebhookInput.focus();
+      }
+    });
+    dom.syncPendingBtn.addEventListener('click', () => {
+      triggerHaptic(15);
+      flushPendingSettingsSync();
+      processSyncQueue();
+    });
+    dom.shareSetupBtn.addEventListener('click', shareSheetSetup);
+    dom.disconnectSheetBtn.addEventListener('click', () => {
+      triggerHaptic(15);
+      const previous = state.settings.sheetsUrl;
+      const set = (url) => {
+        state.settings.sheetsUrl = url;
+        saveSettings();
+        dom.sheetsWebhookInput.value = url;
+        dom.sheetsStatusMsg.classList.add('hidden');
+        updateSyncStatusBadge(url ? 'online' : 'local');
+        refreshSheetsCard();
+      };
+      set('');
+      showToast('Disconnected', 'Your sheet keeps everything already in it', 'cloud', { label: 'Undo', onClick: () => set(previous) });
+    });
+    window.addEventListener('hashchange', acceptSetupLink);
+    acceptSetupLink();
   }
 
   function showCallout(msg, type) {
     dom.sheetsStatusMsg.textContent = msg;
-    dom.sheetsStatusMsg.className = `status-callout ${type}`;
+    dom.sheetsStatusMsg.className = `callout ${type}`;
     dom.sheetsStatusMsg.classList.remove('hidden');
   }
 
   // ============================================================================
   // CUSTOM CATEGORY MODAL (EASILY ADD CATEGORIES LATER)
   // ============================================================================
+  function openCategoryModal() {
+    triggerHaptic(15);
+    dom.categoryModal.classList.remove('hidden');
+    dom.newCategoryName.focus();
+  }
+
   function setupCategoryModal() {
-    const openModal = () => {
-      triggerHaptic(15);
-      dom.categoryModal.classList.remove('hidden');
-      dom.newCategoryName.focus();
-    };
-
-    dom.manageCategoriesBtn.addEventListener('click', openModal);
-    if (dom.openAddCategoryFromSettingsBtn) {
-      dom.openAddCategoryFromSettingsBtn.addEventListener('click', openModal);
-    }
-    if (dom.editBudgetsLinkBtn) {
-      dom.editBudgetsLinkBtn.addEventListener('click', () => {
-        triggerHaptic(14);
-        switchView('view-settings');
-        const targetEl = document.getElementById('categoryBudgetsSettingsCard');
-        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
-
-    dom.closeCategoryModalBtn.addEventListener('click', () => {
-      dom.categoryModal.classList.add('hidden');
-    });
+    dom.openAddCategoryFromSettingsBtn.addEventListener('click', openCategoryModal);
 
     dom.iconPickerRow.querySelectorAll('.icon-opt').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3681,9 +3231,13 @@
 
     dom.saveCustomCategoryBtn.addEventListener('click', () => {
       const name = dom.newCategoryName.value.trim();
-      if (!name) return;
+      if (!name) {
+        showToast('Almost there', 'Give the category a name', 'info');
+        dom.newCategoryName.focus();
+        return;
+      }
 
-      const budgetLimit = parseFloat(dom.newCategoryBudget.value) || 200;
+      const budgetLimit = Math.max(0, parseFloat(dom.newCategoryBudget.value) || 0);
 
       triggerHaptic(20);
       const newCat = {
@@ -3700,13 +3254,12 @@
       state.selectedCategoryId = newCat.id;
       renderCategoryGrid();
       renderCategoryFilterPills();
-      renderCategoryBudgetMeters(getMonthSpendMetrics().categoryTotals, getMonthSpendMetrics().categoryTotalsById);
       renderCategoryLimitsEditor();
 
       dom.categoryModal.classList.add('hidden');
       dom.newCategoryName.value = '';
 
-      showToast('Category Added', `Added ${newCat.name} ($${budgetLimit}/mo limit)`, 'tag');
+      showToast('Category Added', `${newCat.name}, ${formatMoney(budgetLimit)} a month`, 'tag');
     });
   }
 
@@ -3754,8 +3307,8 @@
   function formatFrequency(freq) {
     switch (freq) {
       case 'weekly': return 'Weekly';
-      case 'biweekly': return 'Every 2 Weeks';
-      case 'semimonthly': return 'Twice a Month (1st & 15th)';
+      case 'biweekly': return 'Every 2 weeks';
+      case 'semimonthly': return '1st and 15th';
       case 'yearly': return 'Yearly';
       case 'monthly':
       default: return 'Monthly';
@@ -3830,103 +3383,77 @@
     return postedCount;
   }
 
-  function renderRecurringList() {
-    if (!dom.recurringList) return;
+  const SUBSCRIPTION_NAMES = /netflix|spotify|hulu|disney|youtube|prime|apple|icloud|google|hbo|\bmax\b|paramount|peacock|audible|patreon|chatgpt|claude|adobe|dropbox|xbox|playstation|nintendo|gym|fitness|subscription|membership/i;
 
-    if (!state.recurringRules || state.recurringRules.length === 0) {
+  function getRuleGroup(rule) {
+    if (rule.type === 'income') return 'income';
+    // Items made before subscriptions existed are sorted by name until edited
+    return rule.group || (SUBSCRIPTION_NAMES.test(rule.title) ? 'subscription' : 'bill');
+  }
+
+  function renderRecurringList() {
+    const rules = [...(state.recurringRules || [])]
+      .sort((a, b) => (a.nextDueDate || '9999').localeCompare(b.nextDueDate || '9999'));
+    dom.recurringSummaryCard.classList.toggle('hidden', rules.length === 0);
+
+    if (rules.length === 0) {
       dom.recurringList.innerHTML = `
-        <div class="recurring-empty-state" style="text-align: center; padding: 18px 10px; color: var(--text-muted); font-size: 0.85rem;">
-          <p style="margin-bottom: 4px; font-weight: 500;">No bills or paychecks scheduled yet.</p>
-          <span style="font-size: 0.76rem; color: var(--text-secondary);">Tap "+ Add" to schedule rent, Netflix, gym, or salary.</span>
-        </div>
-      `;
+        <div class="empty">
+          <h2>Nothing recurring yet</h2>
+          <p>Add your rent, subscriptions and paycheck. Budgie logs them for you and keeps the money out of what's left to spend.</p>
+        </div>`;
       return;
     }
 
-    // Sort recurring rules chronologically by nextDueDate (active first, then closest upcoming)
-    const sortedRules = [...state.recurringRules].sort((a, b) => {
-      const dateA = a.nextDueDate || '9999-12-31';
-      const dateB = b.nextDueDate || '9999-12-31';
-      if (!!a.active !== !!b.active) return a.active ? -1 : 1;
-      return dateA.localeCompare(dateB);
-    });
-
-    let html = '';
-    sortedRules.forEach(rule => {
-      const isIncome = rule.type === 'income';
-      const amountPrefix = isIncome ? '+' : '-';
-      const amountClass = isIncome ? 'recurring-amount income' : 'recurring-amount';
-      const cardClass = rule.active ? 'recurring-card' : 'recurring-card paused';
-      const pauseLabel = rule.active ? 'Pause' : 'Resume';
-
-      html += `
-        <div class="${cardClass}" data-rule-id="${rule.id}">
-          <div class="recurring-header">
-            <div class="recurring-title-row">
-              <span class="recurring-title">${escapeHtml(rule.title)}</span>
-              <span class="badge-freq">${escapeHtml(formatFrequency(rule.frequency))}</span>
-            </div>
-            <span class="${amountClass}">${amountPrefix}${state.settings.currency}${rule.amount.toFixed(2)}</span>
-          </div>
-          <div class="recurring-footer">
-            <span class="recurring-due-label">
-              ${rule.active ? `Next: <strong>${formatDateFriendly(rule.nextDueDate)}</strong>` : 'Paused'}
-              ${rule.active && rule.autoPost ? '<span style="font-size: 0.7rem; color: var(--primary-light); margin-left: 4px;">• Auto-logs</span>' : ''}
-            </span>
-            <div class="recurring-actions">
-              <button type="button" class="rec-btn-small edit-rule-btn" data-edit-rule-id="${rule.id}">
-                Edit
-              </button>
-              <button type="button" class="rec-btn-small post-now-btn" data-post-id="${rule.id}" title="Post transaction right now">
-                Post Now
-              </button>
-              <button type="button" class="rec-btn-small toggle-active-btn" data-toggle-id="${rule.id}">
-                ${pauseLabel}
-              </button>
-              <button type="button" class="rec-btn-small delete-rule-btn" data-del-id="${rule.id}" title="Delete">
-                Delete
-              </button>
-            </div>
-          </div>
+    const groups = [
+      ['Subscriptions', rules.filter(r => r.active && getRuleGroup(r) === 'subscription')],
+      ['Bills', rules.filter(r => r.active && getRuleGroup(r) === 'bill')],
+      ['Income', rules.filter(r => r.active && getRuleGroup(r) === 'income')],
+      ['Paused', rules.filter(r => !r.active)]
+    ];
+    dom.recurringList.innerHTML = groups.filter(([, items]) => items.length > 0).map(([name, items]) => `
+      <div class="rule-group">
+        <div class="title-row">
+          <h2 class="section-title">${name}</h2>
+          ${name === 'Paused' ? '' : `<span>${formatMoney(items.reduce((s, r) => s + getMonthlyEquivalent(r), 0))} a month</span>`}
         </div>
-      `;
-    });
+        <div class="card list">${items.map(renderRecurringRow).join('')}</div>
+      </div>
+    `).join('');
+  }
 
-    dom.recurringList.innerHTML = html;
+  function renderRecurringRow(rule) {
+    const isIncome = rule.type === 'income';
+    const cat = [...state.categories, ...state.incomeCategories].find(c => c.id === rule.categoryId) || { icon: 'repeat', color: '#8B5CF6' };
+    const when = rule.active ? `next ${formatDateFriendly(rule.nextDueDate)}` : 'paused';
+    return `
+      <button type="button" class="row ${rule.active ? '' : 'is-paused'}" data-rule-id="${escapeHtml(rule.id)}">
+        <span class="bubble" style="--c: ${cat.color}">${getIconSvg(cat.icon || 'repeat')}</span>
+        <span class="row-text"><strong>${escapeHtml(rule.title)}</strong><small>${formatFrequency(rule.frequency)}, ${when}</small></span>
+        <span class="row-end">
+          <strong class="${isIncome ? 'pos' : ''}">${isIncome ? '+' : ''}${formatMoney(rule.amount)}</strong>
+          ${rule.frequency === 'monthly' ? '' : `<small>${formatMoney(getMonthlyEquivalent(rule))} a month</small>`}
+        </span>
+      </button>`;
+  }
 
-    // Attach recurring item action listeners
-    dom.recurringList.querySelectorAll('.recurring-card').forEach(card => {
-      card.addEventListener('click', (e) => {
-        // Tapping anywhere on the card edits it; the other buttons keep their own action
-        const btn = e.target.closest('button');
-        if (btn && !btn.classList.contains('edit-rule-btn')) return;
-        const rule = state.recurringRules.find(r => r.id === card.getAttribute('data-rule-id'));
-        if (rule) openRecurringEditor(rule);
-      });
-    });
-
-    dom.recurringList.querySelectorAll('.post-now-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        triggerHaptic(18);
-        const ruleId = btn.getAttribute('data-post-id');
-        postRecurringRuleNow(ruleId);
-      });
-    });
-
-    dom.recurringList.querySelectorAll('.toggle-active-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        triggerHaptic(14);
-        const ruleId = btn.getAttribute('data-toggle-id');
-        toggleRecurringRuleActive(ruleId);
-      });
-    });
-
-    dom.recurringList.querySelectorAll('.delete-rule-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        triggerHaptic(20);
-        const ruleId = btn.getAttribute('data-del-id');
-        deleteRecurringRule(ruleId);
-      });
+  function skipNextOccurrence(ruleId) {
+    const rule = state.recurringRules.find(r => r.id === ruleId);
+    if (!rule || !rule.nextDueDate) return;
+    const before = { nextDueDate: rule.nextDueDate, dueDay: rule.dueDay };
+    const save = () => {
+      saveRecurringRules();
+      pushSettingsToSheets();
+      refreshAfterRecurringChange();
+    };
+    advanceRule(rule);
+    save();
+    showToast('Skipped', `${rule.title}, next ${formatDateFriendly(rule.nextDueDate)}`, 'check', {
+      label: 'Undo',
+      onClick: () => {
+        Object.assign(rule, before);
+        save();
+      }
     });
   }
 
@@ -3966,6 +3493,7 @@
     renderHistoryFeed();
     renderAnalytics();
     renderRecurringList();
+    renderRecurringSummary();
 
     showToast('Bill Logged', `Recorded ${rule.title} (${state.settings.currency}${rule.amount.toFixed(2)})`, 'bills');
   }
@@ -4018,8 +3546,6 @@
     });
   }
 
-  let openRecurringEditor = () => {};
-
   function setupRecurringManager() {
     const populateCategories = () => {
       if (!dom.newRecurCategory || !dom.newRecurType) return;
@@ -4036,64 +3562,56 @@
       populateCategories();
 
       if (ruleToEdit) {
-        dom.recurringModalTitle.textContent = 'Edit Bill / Paycheck';
+        dom.recurringModalTitle.textContent = 'Edit recurring';
         dom.editingRecurId.value = ruleToEdit.id;
         dom.newRecurTitle.value = ruleToEdit.title;
         dom.newRecurAmount.value = ruleToEdit.amount;
-        dom.newRecurType.value = ruleToEdit.type || 'expense';
+        dom.newRecurType.value = { income: 'income', subscription: 'subscription', bill: 'expense' }[getRuleGroup(ruleToEdit)];
         populateCategories();
         dom.newRecurCategory.value = ruleToEdit.categoryId || '';
         dom.newRecurFrequency.value = ruleToEdit.frequency || 'monthly';
         dom.newRecurNextDate.value = ruleToEdit.nextDueDate || localDateStr();
         dom.newRecurAutoPost.checked = ruleToEdit.autoPost !== false;
-        updateFrequencyHint();
       } else {
-        dom.recurringModalTitle.textContent = 'New Bill / Paycheck';
+        dom.recurringModalTitle.textContent = 'New recurring';
         dom.editingRecurId.value = '';
         dom.newRecurTitle.value = '';
         dom.newRecurAmount.value = '';
-        dom.newRecurType.value = 'expense';
+        dom.newRecurType.value = 'subscription';
         populateCategories();
         dom.newRecurFrequency.value = 'monthly';
         dom.newRecurNextDate.value = localDateStr();
         dom.newRecurAutoPost.checked = true;
-        updateFrequencyHint();
       }
 
+      dom.recurQuickActions.classList.toggle('hidden', !ruleToEdit);
+      dom.recurToggleLabel.textContent = ruleToEdit && !ruleToEdit.active ? 'Resume' : 'Pause';
       dom.recurringModal.classList.remove('hidden');
-      dom.newRecurTitle.focus();
+      if (!ruleToEdit) dom.newRecurTitle.focus();
     };
 
-    openRecurringEditor = openModal;
+    dom.recurringList.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-rule-id]');
+      const rule = row && state.recurringRules.find(r => r.id === row.dataset.ruleId);
+      if (rule) openModal(rule);
+    });
 
-    function updateFrequencyHint() {
-      if (!dom.recurFrequencyHint) return;
-      const freq = dom.newRecurFrequency ? dom.newRecurFrequency.value : 'monthly';
-      if (freq === 'biweekly') {
-        dom.recurFrequencyHint.innerHTML = '<strong style="color:var(--primary-light);">⚡ Every 2 Weeks:</strong> Recurs every 14 days from your start date (perfect for bi-weekly paychecks &amp; alternating weeks).';
-      } else if (freq === 'semimonthly') {
-        dom.recurFrequencyHint.innerHTML = '<strong style="color:var(--accent-cyan);">📅 Twice a Month:</strong> Automatically recurs on the 1st and 15th of each month (24 times/year).';
-      } else if (freq === 'weekly') {
-        dom.recurFrequencyHint.innerHTML = '<strong style="color:var(--text-secondary);">📆 Weekly:</strong> Recurs every 7 days from your start date.';
-      } else if (freq === 'yearly') {
-        dom.recurFrequencyHint.innerHTML = '<strong style="color:var(--text-secondary);">🎂 Yearly:</strong> Recurs once per year on the same date.';
-      } else {
-        dom.recurFrequencyHint.innerHTML = '<strong style="color:var(--text-muted);">🗓️ Monthly:</strong> Recurs once per month on this day.';
-      }
-    }
-
-    if (dom.newRecurFrequency) {
-      dom.newRecurFrequency.addEventListener('change', updateFrequencyHint);
-    }
+    dom.recurQuickActions.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rule-action]');
+      if (!btn) return;
+      triggerHaptic(15);
+      const id = dom.editingRecurId.value;
+      dom.recurringModal.classList.add('hidden');
+      ({
+        post: postRecurringRuleNow,
+        skip: skipNextOccurrence,
+        toggle: toggleRecurringRuleActive,
+        delete: deleteRecurringRule
+      })[btn.dataset.ruleAction](id);
+    });
 
     if (dom.openAddRecurringBtn) {
       dom.openAddRecurringBtn.addEventListener('click', () => openModal());
-    }
-
-    if (dom.closeRecurringModalBtn) {
-      dom.closeRecurringModalBtn.addEventListener('click', () => {
-        dom.recurringModal.classList.add('hidden');
-      });
     }
 
     if (dom.newRecurType) {
@@ -4105,15 +3623,18 @@
         const title = dom.newRecurTitle.value.trim();
         const amount = parseFloat(dom.newRecurAmount.value);
         if (!title) {
-          alert('Please enter a bill or income name.');
+          showToast('Almost there', 'Give it a name', 'info');
+          dom.newRecurTitle.focus();
           return;
         }
         if (isNaN(amount) || amount <= 0) {
-          alert('Please enter a valid amount greater than 0.');
+          showToast('Almost there', 'Enter an amount above 0', 'info');
+          dom.newRecurAmount.focus();
           return;
         }
 
-        const type = dom.newRecurType.value;
+        const type = dom.newRecurType.value === 'income' ? 'income' : 'expense';
+        const group = { income: 'income', subscription: 'subscription', expense: 'bill' }[dom.newRecurType.value];
         const catList = type === 'income' ? state.incomeCategories : state.categories;
         const categoryObj = catList.find(c => c.id === dom.newRecurCategory.value) || catList[0];
         const freq = dom.newRecurFrequency.value;
@@ -4129,6 +3650,7 @@
             rule.title = title;
             rule.amount = parseFloat(amount.toFixed(2));
             rule.type = type;
+            rule.group = group;
             if (!rule.dueDay || rule.nextDueDate !== nextDate || rule.frequency !== freq) {
               rule.dueDay = parseInt(nextDate.slice(8, 10), 10);
             }
@@ -4144,6 +3666,7 @@
             title: title,
             amount: parseFloat(amount.toFixed(2)),
             type: type,
+            group: group,
             category: categoryObj.name,
             categoryId: categoryObj.id,
             frequency: freq,
@@ -4307,6 +3830,8 @@
         renderRecurringList();
         renderRecurringSummary();
         loadSettingsIntoDom();
+        applyTheme();
+        refreshSheetsCard();
 
         showToast('Restore Successful', `Imported ${state.transactions.length} transactions`, 'check');
       } catch (err) {
@@ -4367,6 +3892,11 @@
       });
     });
 
+    dom.settingsBtn.addEventListener('click', () => {
+      triggerHaptic(14);
+      switchView('view-settings');
+    });
+
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('action') === 'history') {
       switchView('view-history');
@@ -4394,12 +3924,17 @@
       }
     });
 
+    dom.settingsBtn.classList.toggle('active', viewId === 'view-settings');
+
     if (viewId === 'view-history') {
       renderHistoryFeed();
+    } else if (viewId === 'view-recurring') {
       renderRecurringList();
       renderRecurringSummary();
-    } else if (viewId === 'view-analytics') {
+    } else if (viewId === 'view-analytics' || viewId === 'view-savings') {
       renderAnalytics();
+    } else if (viewId === 'view-settings') {
+      refreshSheetsCard();
     } else if (viewId === 'view-add') {
       renderGlanceBar();
     }
@@ -4462,17 +3997,6 @@
       renderHistoryFeed();
     });
 
-    dom.savePreferencesBtn.addEventListener('click', () => saveGeneralSettings(true, 0));
-
-    if (dom.pushSettingsNowBtn) {
-      dom.pushSettingsNowBtn.addEventListener('click', () => {
-        triggerHaptic(15);
-        flushPendingSettingsSync();
-        showCallout('Syncing budget preferences to Google Sheet...', 'success');
-        showToast('Settings Synced', 'Budget & preferences pushed to Google Sheet', 'cloud');
-      });
-    }
-
     // Auto-save settings locally after 300ms, debounce Google Sheets sync by 30 seconds
     let autoSaveTimer = null;
     const triggerAutoSave = () => {
@@ -4494,13 +4018,6 @@
     window.addEventListener('beforeunload', () => {
       flushPendingSettingsSync();
     });
-    dom.saveSheetUrlBtn.addEventListener('click', saveGoogleSheetsUrl);
-    dom.testSheetConnBtn.addEventListener('click', testGoogleSheetsConnection);
-    dom.syncPendingBtn.addEventListener('click', () => {
-      triggerHaptic(15);
-      processSyncQueue();
-    });
-
     dom.exportCsvBtn.addEventListener('click', exportToCsv);
     dom.exportJsonBtn.addEventListener('click', exportToJson);
     dom.importJsonInput.addEventListener('change', restoreFromJson);
@@ -4518,49 +4035,20 @@
       showToast('All Cleared', 'Transactions cleared. Ready for real expenses!', 'check');
     }
 
-    let resetConfirmTimeout = null;
-    let isResetConfirming = false;
-
-    if (dom.resetDataBtn) {
-      dom.resetDataBtn.addEventListener('click', () => {
-        triggerHaptic(20);
-        if (!isResetConfirming) {
-          isResetConfirming = true;
-          dom.resetDataBtn.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
-          dom.resetDataBtn.innerHTML = `
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-              <line x1="12" y1="9" x2="12" y2="13"></line>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-            Tap Again to Confirm Clear
-          `;
-          resetConfirmTimeout = setTimeout(() => {
-            isResetConfirming = false;
-            dom.resetDataBtn.style.background = '';
-            dom.resetDataBtn.innerHTML = `
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-              Clear All Transactions (Start Fresh)
-            `;
-          }, 4500);
-        } else {
-          clearTimeout(resetConfirmTimeout);
-          isResetConfirming = false;
-          dom.resetDataBtn.style.background = '';
-          dom.resetDataBtn.innerHTML = `
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
-            Clear All Transactions (Start Fresh)
-          `;
-          clearAllTransactionsAction();
-        }
-      });
-    }
+    // Two taps to clear, so it can't happen by accident
+    let resetTimer = null;
+    const setResetConfirming = (on) => {
+      clearTimeout(resetTimer);
+      dom.resetDataBtn.dataset.confirming = on ? '1' : '';
+      dom.resetDataBtn.textContent = on ? 'Tap again to delete every transaction' : 'Clear all transactions';
+      if (on) resetTimer = setTimeout(() => setResetConfirming(false), 4500);
+    };
+    dom.resetDataBtn.addEventListener('click', () => {
+      triggerHaptic(20);
+      const confirmed = dom.resetDataBtn.dataset.confirming === '1';
+      setResetConfirming(!confirmed);
+      if (confirmed) clearAllTransactionsAction();
+    });
 
     if (dom.forceUpdateBtn) {
       dom.forceUpdateBtn.addEventListener('click', async () => {
@@ -4618,7 +4106,7 @@
         return;
       }
 
-      if (state.activeView === 'view-add') {
+      if (state.activeView === 'view-add' && !document.querySelector('.modal-backdrop:not(.hidden)')) {
         if (/^[0-9]$/.test(e.key) || e.key === '.') {
           handleNumpadInput(e.key);
         } else if (e.key === 'Backspace') {
@@ -4645,7 +4133,10 @@
   // ============================================================================
   function init() {
     cacheDomElements();
+    hydrateStaticUi();
     loadData();
+    setupTheme();
+    setupModals();
     ensureMonthlyPlans();
 
     dom.expenseDateInput.value = localDateStr();
@@ -4660,8 +4151,8 @@
 
     attachEventListeners();
     setupCategoryModal();
+    setupBudgetSheet();
     setupRecurringManager();
-    setupHistorySubTabs();
     setupHistoryPeriodNav();
     setupInsightsPeriodNav();
     setupEditTransactionModal();
@@ -4671,6 +4162,8 @@
     checkAndProcessRecurring();
     setupVoiceRecognition();
     setupNavigation();
+    setupSheets();
+    refreshSheetsCard();
     setupPwa();
 
     if (state.syncQueue.length > 0 && navigator.onLine && state.settings.sheetsUrl) {
@@ -4688,6 +4181,6 @@
     init();
   }
 
-  window.__budgie = { state, dom, renderAnalytics, getMonthSpendMetrics, getMonthBudgetModel };
+  window.__budgie = { state, dom, renderAnalytics, getMonthBudgetModel };
 
 })();
