@@ -947,6 +947,7 @@ html, body {
    VIEW 2: HISTORY FEED
    ========================================================================== */
 .history-stats {
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -955,8 +956,62 @@ html, body {
   font-weight: 500;
 }
 
-.dot-separator {
-  color: var(--text-muted);
+.history-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 12px 0 10px;
+  padding: 12px 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.history-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-total + .history-total {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.history-total-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.history-total-val {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.history-month-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-highlight);
+}
+
+.history-month-header:first-child {
+  margin-top: 0;
+}
+
+.history-month-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.history-month-totals {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
 }
 
 .filter-bar {
@@ -1728,6 +1783,14 @@ html, body {
 }
 
 .cat-bar-item {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2139,10 +2202,65 @@ input:checked + .slider-small:before {
   border-radius: var(--radius-sm);
   padding: 12px 14px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
   transition: all var(--transition-fast);
+}
+
+.recurring-header,
+.recurring-title-row,
+.recurring-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recurring-header {
+  justify-content: space-between;
+}
+
+.recurring-title-row {
+  min-width: 0;
+}
+
+.recurring-title {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recurring-title-row .badge-freq {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.recurring-amount {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.recurring-amount.income {
+  color: var(--primary-light);
+}
+
+.recurring-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recurring-due-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.recurring-actions .rec-btn-small {
+  flex: 1;
+  min-height: 34px;
+  color: var(--text-secondary);
 }
 
 .recurring-card.paused {
@@ -2517,6 +2635,24 @@ input:checked + .slider-small:before {
 .toast-body {
   display: flex;
   flex-direction: column;
+}
+
+.toast-action {
+  margin-left: auto;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--primary-subtle);
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--primary-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toast-action.hidden {
+  display: none;
 }
 
 .toast-title {

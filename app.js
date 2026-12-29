@@ -280,6 +280,8 @@
     activeView: 'view-add',
     historyCategoryFilter: 'all',
     historySearchQuery: '',
+    historyTimeframe: 'month', // 'month' | 'all'
+    historyMonthKey: '', // '' = current month
     analyticsTimeframe: 'month', // 'month' | 'all'
     analyticsMonthKey: '',
     
@@ -340,6 +342,16 @@
     // View 2: History
     dom.historyCount = document.getElementById('historyCount');
     dom.historyTotalSpent = document.getElementById('historyTotalSpent');
+    dom.historyTotalIncome = document.getElementById('historyTotalIncome');
+    dom.historyTotalNet = document.getElementById('historyTotalNet');
+    dom.historyPeriodBar = document.getElementById('historyPeriodBar');
+    dom.historyPrevMonthBtn = document.getElementById('historyPrevMonthBtn');
+    dom.historyNextMonthBtn = document.getElementById('historyNextMonthBtn');
+    dom.historyPeriodLabelBtn = document.getElementById('historyPeriodLabelBtn');
+    dom.historyAllTimeBtn = document.getElementById('historyAllTimeBtn');
+    dom.historyEmptyTitle = document.getElementById('historyEmptyTitle');
+    dom.historyEmptyDesc = document.getElementById('historyEmptyDesc');
+    dom.toastActionBtn = document.getElementById('toastActionBtn');
     dom.historySearchInput = document.getElementById('historySearchInput');
     dom.clearSearchBtn = document.getElementById('clearSearchBtn');
     dom.categoryFilterPills = document.getElementById('categoryFilterPills');
@@ -386,7 +398,6 @@
     dom.importJsonInput = document.getElementById('importJsonInput');
     dom.resetDataBtn = document.getElementById('resetDataBtn');
     dom.forceUpdateBtn = document.getElementById('forceUpdateBtn');
-    dom.clearAllHistoryBtn = document.getElementById('clearAllHistoryBtn');
 
     // Navigation & Modals
     dom.dockTabs = document.querySelectorAll('.dock-tab');
@@ -658,17 +669,27 @@
   // TOAST NOTIFICATIONS (Pure SVG Vector Icons)
   // ============================================================================
   let toastTimer = null;
-  function showToast(title, desc, iconName = 'check') {
+  function showToast(title, desc, iconName = 'check', action = null) {
     if (!dom.toast) return;
     clearTimeout(toastTimer);
     dom.toastTitle.textContent = title;
     dom.toastDesc.textContent = desc;
     dom.toastIcon.innerHTML = getIconSvg(iconName);
+    if (dom.toastActionBtn) {
+      dom.toastActionBtn.classList.toggle('hidden', !action);
+      dom.toastActionBtn.textContent = action ? action.label : '';
+      dom.toastActionBtn.onclick = action ? () => {
+        clearTimeout(toastTimer);
+        dom.toast.classList.add('hidden');
+        triggerHaptic(15);
+        action.onClick();
+      } : null;
+    }
     dom.toast.classList.remove('hidden');
 
     toastTimer = setTimeout(() => {
       dom.toast.classList.add('hidden');
-    }, 3200);
+    }, action ? 7000 : 3200);
   }
 
   // ============================================================================
@@ -875,7 +896,8 @@
     // If recurring toggle was active, create a recurring rule
     if (dom.expenseIsRecurringToggle && dom.expenseIsRecurringToggle.checked) {
       const freq = dom.recurFrequencySelect ? dom.recurFrequencySelect.value : 'monthly';
-      const targetDay = dom.recurDayInput ? parseInt(dom.recurDayInput.value, 10) || 1 : 1;
+      const chosenDay = dom.recurDayInput ? parseInt(dom.recurDayInput.value, 10) || 1 : 1;
+      const targetDay = freq === 'monthly' ? Math.min(31, Math.max(1, chosenDay)) : parseInt(date.slice(8, 10), 10);
       const nextDue = getNextOccurrence(date, freq, targetDay);
 
       const newRule = {
@@ -887,6 +909,7 @@
         categoryId: categoryObj.id,
         frequency: freq,
         nextDueDate: nextDue,
+        dueDay: targetDay,
         autoPost: true,
         active: true,
         lastPostedDate: date
@@ -896,6 +919,7 @@
       saveRecurringRules();
       pushSettingsToSheets();
       renderRecurringList();
+      renderRecurringSummary();
 
       dom.expenseIsRecurringToggle.checked = false;
       if (dom.recurOptionsRow) dom.recurOptionsRow.classList.add('hidden');
@@ -1433,7 +1457,7 @@
           }
         }
         const prevDate = nextDate;
-        nextDate = getNextOccurrence(nextDate, rule.frequency);
+        nextDate = getNextOccurrence(nextDate, rule.frequency, getRuleDueDay(rule));
         if (!nextDate || nextDate <= prevDate) break;
       }
     });
@@ -1447,18 +1471,21 @@
     return getUncommittedRecurringForMonth(now.getFullYear(), now.getMonth());
   }
 
+  // Average monthly cost of a rule across a full year (52 weeks, 26 fortnights).
+  function getMonthlyEquivalent(rule) {
+    switch (rule.frequency) {
+      case 'weekly': return rule.amount * 52 / 12;
+      case 'biweekly': return rule.amount * 26 / 12;
+      case 'semimonthly': return rule.amount * 2;
+      case 'yearly': return rule.amount / 12;
+      default: return rule.amount;
+    }
+  }
+
   function getMonthlyRecurringIncomeEquivalent() {
-    let monthlyIncome = 0;
-    (state.recurringRules || []).forEach(r => {
-      if (!r.active || r.type !== 'income') return;
-      let monthlyEquiv = r.amount;
-      if (r.frequency === 'weekly') monthlyEquiv = r.amount * 4;
-      else if (r.frequency === 'biweekly') monthlyEquiv = r.amount * 2;
-      else if (r.frequency === 'semimonthly') monthlyEquiv = r.amount * 2;
-      else if (r.frequency === 'yearly') monthlyEquiv = r.amount / 12;
-      monthlyIncome += monthlyEquiv;
-    });
-    return monthlyIncome;
+    return (state.recurringRules || [])
+      .filter(r => r.active && r.type === 'income')
+      .reduce((sum, r) => sum + getMonthlyEquivalent(r), 0);
   }
 
   function getSavingsReservedForMonth(monthKey) {
@@ -1707,7 +1734,7 @@
     if (dom.paycheckIncomeHint) {
       const pay = metrics.paycheckEquivalent;
       if (pay > 0) {
-        dom.paycheckIncomeHint.textContent = `From paychecks: ${sym}${pay.toFixed(2)}/mo (used if higher than expected, together with logged income).`;
+        dom.paycheckIncomeHint.textContent = `Your paychecks average ${sym}${pay.toFixed(2)}/mo over a year. This month uses its actual paydays, or expected income if that is higher.`;
       } else {
         dom.paycheckIncomeHint.textContent = 'Add a paycheck under History → Bills & Paychecks so income is scheduled even before it posts.';
       }
@@ -1723,11 +1750,92 @@
   // ============================================================================
   // VIEW 2: TRANSACTIONS HISTORY RENDERING
   // ============================================================================
+  function getTxDateKey(tx) {
+    return String(tx.date || tx.createdAt || '').slice(0, 10);
+  }
+
+  function getHistoryMonthKey() {
+    return state.historyMonthKey || currentMonthKey();
+  }
+
+  // Months you can page through: first to last transaction, always including now
+  function getHistoryMonthBounds() {
+    const now = currentMonthKey();
+    let oldest = now;
+    let newest = now;
+    state.transactions.forEach(tx => {
+      const key = getTxDateKey(tx).slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(key)) return;
+      if (key < oldest) oldest = key;
+      if (key > newest) newest = key;
+    });
+    return { oldest, newest };
+  }
+
+  function formatMoney(amount) {
+    return `${state.settings.currency}${Math.abs(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function sumTransactions(txs) {
+    let spent = 0;
+    let income = 0;
+    txs.forEach(t => {
+      if (t.type === 'income') income += t.amount;
+      else spent += t.amount;
+    });
+    return { spent, income, net: income - spent };
+  }
+
+  function setHistoryMonth(monthKey) {
+    state.historyTimeframe = 'month';
+    state.historyMonthKey = monthKey === currentMonthKey() ? '' : monthKey;
+    renderHistoryFeed();
+  }
+
+  function setupHistoryPeriodNav() {
+    const step = (delta) => {
+      triggerHaptic(12);
+      setHistoryMonth(shiftMonthKey(getHistoryMonthKey(), delta));
+    };
+    dom.historyPrevMonthBtn.addEventListener('click', () => step(-1));
+    dom.historyNextMonthBtn.addEventListener('click', () => step(1));
+    dom.historyPeriodLabelBtn.addEventListener('click', () => {
+      triggerHaptic(12);
+      setHistoryMonth(currentMonthKey());
+    });
+    dom.historyAllTimeBtn.addEventListener('click', () => {
+      triggerHaptic(12);
+      state.historyTimeframe = state.historyTimeframe === 'all' ? 'month' : 'all';
+      renderHistoryFeed();
+    });
+  }
+
+  // Jump from an Insights category to the transactions behind it
+  function showCategoryInHistory(categoryName) {
+    const cat = state.categories.find(c => c.name === categoryName);
+    state.historyCategoryFilter = cat ? cat.id : categoryName;
+    state.historySearchQuery = '';
+    dom.historySearchInput.value = '';
+    dom.clearSearchBtn.classList.add('hidden');
+    state.historyTimeframe = state.analyticsTimeframe;
+    const monthKey = getSelectedAnalyticsMonthKey();
+    state.historyMonthKey = monthKey === currentMonthKey() ? '' : monthKey;
+    dom.subtabTransactions.click();
+    renderCategoryFilterPills();
+    switchView('view-history');
+    const activePill = dom.categoryFilterPills.querySelector('.filter-pill.active');
+    if (activePill) activePill.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
   function renderHistoryFeed() {
     const query = state.historySearchQuery.toLowerCase().trim();
     const filterCat = state.historyCategoryFilter;
+    const monthKey = getHistoryMonthKey();
+    // Searching always looks across every month
+    const singleMonth = !query && state.historyTimeframe === 'month';
 
     const filtered = state.transactions.filter(tx => {
+      if (singleMonth && getTxDateKey(tx).slice(0, 7) !== monthKey) return false;
       const matchCat = filterCat === 'all' || tx.categoryId === filterCat || tx.category === filterCat;
       const matchQuery = !query || 
         (tx.note && tx.note.toLowerCase().includes(query)) ||
@@ -1736,12 +1844,36 @@
       return matchCat && matchQuery;
     });
 
-    const totalFilteredSpend = filtered.filter(t => t.type !== 'income').reduce((acc, t) => acc + t.amount, 0);
-    dom.historyCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
-    dom.historyTotalSpent.textContent = `${state.settings.currency}${totalFilteredSpend.toFixed(2)} spent`;
+    const bounds = getHistoryMonthBounds();
+    const isAllTime = state.historyTimeframe === 'all';
+    dom.historyPeriodBar.classList.toggle('hidden', !!query);
+    dom.historyPeriodLabelBtn.textContent = isAllTime ? 'All months' : formatMonthLabel(monthKey);
+    dom.historyPrevMonthBtn.disabled = isAllTime || monthKey <= bounds.oldest;
+    dom.historyNextMonthBtn.disabled = isAllTime || monthKey >= bounds.newest;
+    dom.historyAllTimeBtn.classList.toggle('active', isAllTime);
+    dom.historyAllTimeBtn.setAttribute('aria-pressed', String(isAllTime));
+
+    const totals = sumTransactions(filtered);
+    dom.historyCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}${query ? ' across all months' : ''}`;
+    dom.historyTotalSpent.textContent = formatMoney(totals.spent);
+    dom.historyTotalIncome.textContent = formatMoney(totals.income);
+    dom.historyTotalNet.textContent = `${totals.net < 0 ? '-' : '+'}${formatMoney(totals.net)}`;
+    dom.historyTotalNet.style.color = totals.net < 0 ? 'var(--accent-rose)' : 'var(--primary-light)';
 
     if (filtered.length === 0) {
       dom.transactionsFeed.innerHTML = '';
+      if (state.transactions.length === 0) {
+        dom.historyEmptyTitle.textContent = 'No transactions yet';
+        dom.historyEmptyDesc.textContent = 'Tap the Speed Add tab to log your first expense in 2 seconds.';
+      } else if (query || filterCat !== 'all') {
+        dom.historyEmptyTitle.textContent = 'No matches';
+        dom.historyEmptyDesc.textContent = query
+          ? 'Try a different search or category.'
+          : 'Nothing in this category here. Try another month or category.';
+      } else {
+        dom.historyEmptyTitle.textContent = `Nothing in ${formatMonthLabel(monthKey)}`;
+        dom.historyEmptyDesc.textContent = 'Use the arrows above to look at another month.';
+      }
       dom.historyEmptyState.classList.remove('hidden');
       return;
     }
@@ -1749,23 +1881,36 @@
     dom.historyEmptyState.classList.add('hidden');
 
     const groups = {};
+    const monthGroups = {};
     filtered.forEach(tx => {
-      const dateKey = tx.date || tx.createdAt.split('T')[0];
-      if (!groups[dateKey]) groups[dateKey] = [];
-      groups[dateKey].push(tx);
+      const dateKey = getTxDateKey(tx);
+      (groups[dateKey] = groups[dateKey] || []).push(tx);
+      const mKey = dateKey.slice(0, 7);
+      (monthGroups[mKey] = monthGroups[mKey] || []).push(tx);
     });
 
-    const sortedDates = Object.keys(groups).sort((a, b) => new Date(b) - new Date(a));
-    const now = new Date();
+    const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
     const todayStr = localDateStr();
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayStr = localDateStr(yesterday);
+    let lastMonthKey = null;
 
     let html = '';
 
     sortedDates.forEach(dateStr => {
       const txs = groups[dateStr];
+      const dateMonthKey = dateStr.slice(0, 7);
+      if (!singleMonth && dateMonthKey !== lastMonthKey) {
+        lastMonthKey = dateMonthKey;
+        const m = sumTransactions(monthGroups[dateMonthKey]);
+        html += `
+          <div class="history-month-header">
+            <span class="history-month-name">${formatMonthLabel(dateMonthKey)}</span>
+            <span class="history-month-totals">${formatMoney(m.spent)} spent${m.income > 0 ? ` · ${formatMoney(m.income)} in` : ''}</span>
+          </div>
+        `;
+      }
       const dayNet = txs.reduce((acc, t) => t.type === 'income' ? acc + t.amount : acc - t.amount, 0);
 
       let dateTitle = dateStr;
@@ -2290,7 +2435,7 @@
       const percent = totalSpent > 0 ? Math.round((amount / totalSpent) * 100) : 0;
 
       html += `
-        <div class="cat-bar-item">
+        <button type="button" class="cat-bar-item" data-cat-name="${escapeHtml(catName)}" title="See these transactions">
           <div class="cat-bar-header">
             <span class="cat-bar-label">
               <span style="color: ${catObj.color}; display: flex; align-items: center;">${getIconSvg(catObj.icon || 'tag')}</span>
@@ -2301,11 +2446,14 @@
           <div class="cat-bar-track">
             <div class="cat-bar-fill" style="width: ${percent}%; background: ${catObj.color};"></div>
           </div>
-        </div>
+        </button>
       `;
     });
 
     dom.categoryBarsList.innerHTML = html;
+    dom.categoryBarsList.querySelectorAll('.cat-bar-item').forEach(btn => {
+      btn.addEventListener('click', () => showCategoryInHistory(btn.getAttribute('data-cat-name')));
+    });
   }
 
   function renderPaymentBreakdown(methodTotals) {
@@ -2648,12 +2796,7 @@
 
     (state.recurringRules || []).forEach(r => {
       if (!r.active) return;
-      let monthlyEquiv = r.amount;
-      if (r.frequency === 'weekly') monthlyEquiv = r.amount * 4;
-      else if (r.frequency === 'biweekly') monthlyEquiv = r.amount * 2;
-      else if (r.frequency === 'semimonthly') monthlyEquiv = r.amount * 2;
-      else if (r.frequency === 'yearly') monthlyEquiv = r.amount / 12;
-      else monthlyEquiv = r.amount;
+      const monthlyEquiv = getMonthlyEquivalent(r);
 
       if (r.type === 'income') {
         monthlyIncome += monthlyEquiv;
@@ -3124,12 +3267,29 @@
           openAddModal(goal);
         } else if (action === 'delete') {
           triggerHaptic(20);
-          state.savingsGoals = state.savingsGoals.filter(g => g.id !== goalId);
-          saveSavingsGoals();
-          renderSavingsGoals();
-          renderGlanceBar();
-          renderAnalytics();
-          showToast('Goal Removed', `Deleted ${goal.name}`, 'trash');
+          const goalIdx = state.savingsGoals.indexOf(goal);
+          const month = goal.overspentMonth;
+          // Dismiss the month too, or auto-roll would recreate this goal immediately
+          const dismissMonth = month && !state.dismissedOverspends.includes(month);
+          const refreshGoals = () => {
+            saveSavingsGoals();
+            saveDismissedOverspends();
+            renderSavingsGoals();
+            renderGlanceBar();
+            renderAnalytics();
+          };
+
+          state.savingsGoals.splice(goalIdx, 1);
+          if (dismissMonth) state.dismissedOverspends.push(month);
+          refreshGoals();
+          showToast('Goal Removed', `Deleted ${goal.name}`, 'trash', {
+            label: 'Undo',
+            onClick: () => {
+              state.savingsGoals.splice(goalIdx, 0, goal);
+              if (dismissMonth) state.dismissedOverspends = state.dismissedOverspends.filter(m => m !== month);
+              refreshGoals();
+            }
+          });
         }
       });
     }
@@ -3522,6 +3682,17 @@
   // ============================================================================
   // RECURRING BILLS & SUBSCRIPTIONS ENGINE
   // ============================================================================
+  // Day of the month a rule is meant to fall on. Remembered separately from
+  // nextDueDate so a bill due on the 31st returns to the 31st after February.
+  function getRuleDueDay(rule) {
+    return rule.dueDay || parseInt(String(rule.nextDueDate || '').slice(8, 10), 10) || null;
+  }
+
+  function advanceRule(rule) {
+    rule.dueDay = getRuleDueDay(rule);
+    rule.nextDueDate = getNextOccurrence(rule.nextDueDate, rule.frequency, rule.dueDay);
+  }
+
   function getNextOccurrence(fromDateStr, frequency, targetDay = null) {
     if (!fromDateStr) fromDateStr = localDateStr();
     const parts = fromDateStr.split('-').map(Number);
@@ -3538,15 +3709,12 @@
       } else {
         d.setMonth(d.getMonth() + 1, 1);
       }
-    } else if (frequency === 'yearly') {
-      d.setFullYear(d.getFullYear() + 1);
     } else {
-      const nextMonth = d.getMonth() + 1;
-      const desiredDay = targetDay ? Math.min(targetDay, 28) : Math.min(parts[2], 28);
-      d.setMonth(nextMonth, desiredDay);
-      const daysInTargetMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-      const actualTarget = targetDay || parts[2];
-      d.setDate(Math.min(actualTarget, daysInTargetMonth));
+      // Monthly and yearly: keep the intended day, clamped to shorter months
+      const monthsAhead = frequency === 'yearly' ? 12 : 1;
+      const day = Math.max(1, targetDay || parts[2]);
+      const lastDay = new Date(parts[0], parts[1] - 1 + monthsAhead + 1, 0).getDate();
+      return localDateStr(new Date(parts[0], parts[1] - 1 + monthsAhead, Math.min(day, lastDay)));
     }
 
     return localDateStr(d);
@@ -3612,7 +3780,7 @@
         enqueueForSheetSync(tx);
 
         rule.lastPostedDate = rule.nextDueDate;
-        rule.nextDueDate = getNextOccurrence(rule.nextDueDate, rule.frequency);
+        advanceRule(rule);
         postedCount++;
       }
     });
@@ -3624,6 +3792,7 @@
       renderHistoryFeed();
       renderAnalytics();
       renderRecurringList();
+      renderRecurringSummary();
       showToast('Recurring Logged', `${postedCount} scheduled bill(s) recorded`, 'bills');
     }
 
@@ -3643,12 +3812,12 @@
       return;
     }
 
-    // Sort recurring rules chronologically by nextDueDate (closest upcoming first, active before paused)
+    // Sort recurring rules chronologically by nextDueDate (active first, then closest upcoming)
     const sortedRules = [...state.recurringRules].sort((a, b) => {
       const dateA = a.nextDueDate || '9999-12-31';
       const dateB = b.nextDueDate || '9999-12-31';
-      if (dateA !== dateB) return dateA.localeCompare(dateB);
-      return (b.active ? 1 : 0) - (a.active ? 1 : 0);
+      if (!!a.active !== !!b.active) return a.active ? -1 : 1;
+      return dateA.localeCompare(dateB);
     });
 
     let html = '';
@@ -3670,10 +3839,13 @@
           </div>
           <div class="recurring-footer">
             <span class="recurring-due-label">
-              Next: <strong>${formatDateFriendly(rule.nextDueDate)}</strong>
-              ${rule.autoPost ? '<span style="font-size: 0.7rem; color: var(--primary-light); margin-left: 4px;">• Auto-logs</span>' : ''}
+              ${rule.active ? `Next: <strong>${formatDateFriendly(rule.nextDueDate)}</strong>` : 'Paused'}
+              ${rule.active && rule.autoPost ? '<span style="font-size: 0.7rem; color: var(--primary-light); margin-left: 4px;">• Auto-logs</span>' : ''}
             </span>
             <div class="recurring-actions">
+              <button type="button" class="rec-btn-small edit-rule-btn" data-edit-rule-id="${rule.id}">
+                Edit
+              </button>
               <button type="button" class="rec-btn-small post-now-btn" data-post-id="${rule.id}" title="Post transaction right now">
                 Post Now
               </button>
@@ -3692,6 +3864,16 @@
     dom.recurringList.innerHTML = html;
 
     // Attach recurring item action listeners
+    dom.recurringList.querySelectorAll('.recurring-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        // Tapping anywhere on the card edits it; the other buttons keep their own action
+        const btn = e.target.closest('button');
+        if (btn && !btn.classList.contains('edit-rule-btn')) return;
+        const rule = state.recurringRules.find(r => r.id === card.getAttribute('data-rule-id'));
+        if (rule) openRecurringEditor(rule);
+      });
+    });
+
     dom.recurringList.querySelectorAll('.post-now-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         triggerHaptic(18);
@@ -3744,7 +3926,9 @@
     enqueueForSheetSync(tx);
 
     rule.lastPostedDate = todayStr;
-    rule.nextDueDate = getNextOccurrence(todayStr, rule.frequency);
+    // Advance from the scheduled date, so paying early or late keeps the due day
+    if (!rule.nextDueDate) rule.nextDueDate = todayStr;
+    advanceRule(rule);
     saveRecurringRules();
 
     renderGlanceBar();
@@ -3755,17 +3939,32 @@
     showToast('Bill Logged', `Recorded ${rule.title} (${state.settings.currency}${rule.amount.toFixed(2)})`, 'bills');
   }
 
+  function refreshAfterRecurringChange() {
+    renderRecurringList();
+    renderRecurringSummary();
+    renderGlanceBar();
+    renderAnalytics();
+  }
+
   function toggleRecurringRuleActive(ruleId) {
     const rule = state.recurringRules.find(r => r.id === ruleId);
     if (!rule) return;
 
     rule.active = !rule.active;
+    if (rule.active && rule.nextDueDate) {
+      // Skip dates missed while paused, so resuming does not back-fill payments
+      const todayStr = localDateStr();
+      while (rule.nextDueDate < todayStr) advanceRule(rule);
+    }
     saveRecurringRules();
     pushSettingsToSheets();
-    renderRecurringList();
-    renderAnalytics();
+    refreshAfterRecurringChange();
 
-    showToast(rule.active ? 'Resumed' : 'Paused', rule.title, 'info');
+    showToast(
+      rule.active ? 'Resumed' : 'Paused',
+      rule.active ? `${rule.title}, next ${formatDateFriendly(rule.nextDueDate)}` : rule.title,
+      'info'
+    );
   }
 
   function deleteRecurringRule(ruleId) {
@@ -3775,11 +3974,20 @@
     const removed = state.recurringRules.splice(idx, 1)[0];
     saveRecurringRules();
     pushSettingsToSheets();
-    renderRecurringList();
-    renderAnalytics();
+    refreshAfterRecurringChange();
 
-    showToast('Removed', `Removed ${removed.title}`, 'trash');
+    showToast('Removed', `Removed ${removed.title}`, 'trash', {
+      label: 'Undo',
+      onClick: () => {
+        state.recurringRules.splice(idx, 0, removed);
+        saveRecurringRules();
+        pushSettingsToSheets();
+        refreshAfterRecurringChange();
+      }
+    });
   }
+
+  let openRecurringEditor = () => {};
 
   function setupRecurringManager() {
     const populateCategories = () => {
@@ -3824,6 +4032,8 @@
       dom.recurringModal.classList.remove('hidden');
       dom.newRecurTitle.focus();
     };
+
+    openRecurringEditor = openModal;
 
     function updateFrequencyHint() {
       if (!dom.recurFrequencyHint) return;
@@ -3888,6 +4098,9 @@
             rule.title = title;
             rule.amount = parseFloat(amount.toFixed(2));
             rule.type = type;
+            if (!rule.dueDay || rule.nextDueDate !== nextDate || rule.frequency !== freq) {
+              rule.dueDay = parseInt(nextDate.slice(8, 10), 10);
+            }
             rule.category = categoryObj.name;
             rule.categoryId = categoryObj.id;
             rule.frequency = freq;
@@ -3904,6 +4117,7 @@
             categoryId: categoryObj.id,
             frequency: freq,
             nextDueDate: nextDate,
+            dueDay: parseInt(nextDate.slice(8, 10), 10),
             autoPost: autoPost,
             active: true,
             lastPostedDate: null
@@ -3913,10 +4127,7 @@
 
         saveRecurringRules();
         pushSettingsToSheets();
-        renderRecurringList();
-        renderRecurringSummary();
-        renderGlanceBar();
-        renderAnalytics();
+        refreshAfterRecurringChange();
         checkAndProcessRecurring();
 
         dom.recurringModal.classList.add('hidden');
@@ -4054,6 +4265,7 @@
         renderHistoryFeed();
         renderAnalytics();
         renderRecurringList();
+        renderRecurringSummary();
         loadSettingsIntoDom();
 
         showToast('Restore Successful', `Imported ${state.transactions.length} transactions`, 'check');
@@ -4308,31 +4520,6 @@
       });
     }
 
-    if (dom.clearAllHistoryBtn) {
-      let isHistoryConfirming = false;
-      let historyTimeout = null;
-      dom.clearAllHistoryBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        triggerHaptic(20);
-        if (!isHistoryConfirming) {
-          isHistoryConfirming = true;
-          dom.clearAllHistoryBtn.textContent = 'Tap to confirm?';
-          dom.clearAllHistoryBtn.style.color = '#f59e0b';
-          historyTimeout = setTimeout(() => {
-            isHistoryConfirming = false;
-            dom.clearAllHistoryBtn.textContent = 'Clear All';
-            dom.clearAllHistoryBtn.style.color = '';
-          }, 4500);
-        } else {
-          clearTimeout(historyTimeout);
-          isHistoryConfirming = false;
-          dom.clearAllHistoryBtn.textContent = 'Clear All';
-          dom.clearAllHistoryBtn.style.color = '';
-          clearAllTransactionsAction();
-        }
-      });
-    }
-
     if (dom.forceUpdateBtn) {
       dom.forceUpdateBtn.addEventListener('click', async () => {
         triggerHaptic(25);
@@ -4432,6 +4619,7 @@
     setupCategoryModal();
     setupRecurringManager();
     setupHistorySubTabs();
+    setupHistoryPeriodNav();
     setupInsightsPeriodNav();
     setupEditTransactionModal();
     setupSavingsGoalsManager();

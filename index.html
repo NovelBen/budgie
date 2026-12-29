@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="index.css?v=13">
+  <link rel="stylesheet" href="index.css?v=14">
 </head>
 <body>
   <div id="app" class="app-container">
@@ -251,7 +251,6 @@
         <div class="view-header">
           <div class="section-title-row" style="margin-bottom: 4px;">
             <h2 class="view-title" style="margin-bottom: 0;">History</h2>
-            <button type="button" class="text-link-btn danger-link" id="clearAllHistoryBtn">Clear All</button>
           </div>
         </div>
 
@@ -263,11 +262,21 @@
 
         <!-- SUB-VIEW: Transactions -->
         <div id="historySubviewTransactions" class="history-subview active-subview">
-          <div class="history-stats">
-            <span id="historyCount">0 entries</span>
-            <span class="dot-separator">•</span>
-            <span id="historyTotalSpent">$0.00 spent</span>
+          <div class="insights-period-bar" id="historyPeriodBar">
+            <div class="insights-month-nav">
+              <button type="button" id="historyPrevMonthBtn" class="period-nav-btn" aria-label="Previous month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+              <button type="button" id="historyPeriodLabelBtn" class="period-label-btn" title="Jump to this month">This Month</button>
+              <button type="button" id="historyNextMonthBtn" class="period-nav-btn" aria-label="Next month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+            </div>
+            <button type="button" id="historyAllTimeBtn" class="period-all-btn" aria-pressed="false">All</button>
           </div>
+
+          <div class="history-totals">
+            <div class="history-total"><span class="history-total-label">Spent</span><span class="history-total-val" id="historyTotalSpent">$0.00</span></div>
+            <div class="history-total"><span class="history-total-label">Income</span><span class="history-total-val" id="historyTotalIncome">$0.00</span></div>
+            <div class="history-total"><span class="history-total-label">Net</span><span class="history-total-val" id="historyTotalNet">$0.00</span></div>
+          </div>
+          <div class="history-stats"><span id="historyCount">0 entries</span></div>
 
           <!-- History Search & Filter -->
           <div class="filter-bar">
@@ -276,7 +285,7 @@
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-              <input type="text" id="historySearchInput" class="search-input" placeholder="Search merchant, note, or category...">
+              <input type="text" id="historySearchInput" class="search-input" placeholder="Search all months...">
               <button id="clearSearchBtn" class="clear-search-btn hidden" aria-label="Clear search">×</button>
             </div>
 
@@ -299,8 +308,8 @@
                 <line x1="2" y1="10" x2="22" y2="10"></line>
               </svg>
             </div>
-            <h3 class="empty-title">No transactions yet</h3>
-            <p class="empty-desc">Tap the Speed Add tab to log your first expense in 2 seconds.</p>
+            <h3 class="empty-title" id="historyEmptyTitle">No transactions yet</h3>
+            <p class="empty-desc" id="historyEmptyDesc">Tap the Speed Add tab to log your first expense in 2 seconds.</p>
           </div>
         </div>
 
@@ -310,17 +319,17 @@
             <div>
               <p class="settings-desc" style="margin: 0;">Scheduled bills and paychecks. These come out of the month automatically — not a second budget list.</p>
             </div>
-            <button type="button" id="openAddRecurringBtn" class="action-btn secondary-btn" style="padding: 6px 12px; font-size: 0.78rem;">+ Add</button>
+            <button type="button" id="openAddRecurringBtn" class="action-btn secondary-btn" style="flex-shrink: 0; white-space: nowrap; padding: 6px 12px; font-size: 0.78rem;">+ Add</button>
           </div>
 
           <!-- Monthly Recurring Commitment Summary -->
           <div class="recurring-summary-card" id="recurringSummaryCard">
             <div class="recurring-summary-row">
-              <span class="recurring-summary-label">Monthly Bills Total</span>
+              <span class="recurring-summary-label">Bills, monthly average</span>
               <span class="recurring-summary-val expense" id="recSummaryExpense">-$0.00</span>
             </div>
             <div class="recurring-summary-row">
-              <span class="recurring-summary-label">Monthly Income Total</span>
+              <span class="recurring-summary-label">Income, monthly average</span>
               <span class="recurring-summary-val income" id="recSummaryIncome">+$0.00</span>
             </div>
             <div class="recurring-summary-divider"></div>
@@ -829,6 +838,7 @@
         <div class="toast-title" id="toastTitle">Expense Logged</div>
         <div class="toast-desc" id="toastDesc">$14.50 for Food & Dining</div>
       </div>
+      <button type="button" class="toast-action hidden" id="toastActionBtn"></button>
     </div>
 
     <!-- Category Customization Modal -->
@@ -1153,6 +1163,6 @@
 
   </div>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
