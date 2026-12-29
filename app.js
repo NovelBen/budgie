@@ -55,7 +55,8 @@
     SYNC_QUEUE: 'budgie_sync_queue_v3',
     RECURRING: 'budgie_recurring_v3',
     SAVINGS_GOALS: 'budgie_savings_goals_v3',
-    DISMISSED_OVERSPENDS: 'budgie_dismissed_overspends_v3'
+    DISMISSED_OVERSPENDS: 'budgie_dismissed_overspends_v3',
+    MONTH_CLOSE: 'budgie_month_close_v1'
   };
 
   const DEFAULT_CATEGORIES = [
@@ -293,15 +294,10 @@
     // Savings Goals & Overspend Rollover State
     savingsGoals: [],
     dismissedOverspends: [],
-    editingGoalId: null,
+    monthClose: { carryovers: {}, carryAccepted: [], leftoverDone: [] },
     contributingGoalId: null,
     newGoalColor: '#10B981',
     newGoalIcon: 'dollar',
-    pendingOverspendMonth: null,
-    pendingOverspendMonthName: '',
-    pendingOverspendAmount: 0,
-    pendingTargetMonth: '',
-    pendingTargetMonthName: '',
 
     deferredInstallPrompt: null
   };
@@ -472,52 +468,58 @@
     dom.goalMonthlyContributionGroup = document.getElementById('goalMonthlyContributionGroup');
     dom.goalMonthlyContributionInput = document.getElementById('goalMonthlyContributionInput');
 
-    // Overspend Recovery Banner & Savings Goals
-    dom.overspendRecoveryBanner = document.getElementById('overspendRecoveryBanner');
-    dom.overspendBannerTitle = document.getElementById('overspendBannerTitle');
-    dom.overspendBannerDesc = document.getElementById('overspendBannerDesc');
-    dom.rollOverspendGoalBtn = document.getElementById('rollOverspendGoalBtn');
-    dom.rollOverspendBtnText = document.getElementById('rollOverspendBtnText');
-    dom.dismissOverspendBannerBtn = document.getElementById('dismissOverspendBannerBtn');
-
+    // Savings pots
+    dom.monthCloseCard = document.getElementById('monthCloseCard');
+    dom.savingsNotice = document.getElementById('savingsNotice');
+    dom.savingsNoticeText = document.getElementById('savingsNoticeText');
     dom.savingsGoalsCard = document.getElementById('savingsGoalsCard');
-    dom.activeGoalsCount = document.getElementById('activeGoalsCount');
     dom.openAddGoalBtn = document.getElementById('openAddGoalBtn');
     dom.emptyAddGoalBtn = document.getElementById('emptyAddGoalBtn');
-    dom.savingsTargetTotal = document.getElementById('savingsTargetTotal');
+    dom.savingsSummaryGrid = document.getElementById('savingsSummaryGrid');
     dom.savingsSavedTotal = document.getElementById('savingsSavedTotal');
-    dom.savingsMonthlySurplus = document.getElementById('savingsMonthlySurplus');
+    dom.savingsThisMonth = document.getElementById('savingsThisMonth');
+    dom.savingsToMoveTotal = document.getElementById('savingsToMoveTotal');
+    dom.savingsMoveList = document.getElementById('savingsMoveList');
     dom.savingsGoalsList = document.getElementById('savingsGoalsList');
     dom.savingsGoalsEmptyState = document.getElementById('savingsGoalsEmptyState');
 
     // Settings Toggle
     dom.autoRollOverspendToggle = document.getElementById('autoRollOverspendToggle');
 
-    // Savings Goal Create/Edit Modal
+    // Savings pot form
     dom.savingsGoalModal = document.getElementById('savingsGoalModal');
     dom.savingsGoalModalTitle = document.getElementById('savingsGoalModalTitle');
     dom.closeSavingsGoalModalBtn = document.getElementById('closeSavingsGoalModalBtn');
+    dom.goalPresetGroup = document.getElementById('goalPresetGroup');
     dom.goalPresetChips = document.getElementById('goalPresetChips');
     dom.goalNameInput = document.getElementById('goalNameInput');
-    dom.goalTargetAmountInput = document.getElementById('goalTargetAmountInput');
+    dom.goalAccountInput = document.getElementById('goalAccountInput');
+    dom.goalSavedLabel = document.getElementById('goalSavedLabel');
     dom.goalSavedAmountInput = document.getElementById('goalSavedAmountInput');
-    dom.goalTargetMonthSelect = document.getElementById('goalTargetMonthSelect');
-    dom.goalCustomMonthInput = document.getElementById('goalCustomMonthInput');
-    dom.goalMonthDisplayHint = document.getElementById('goalMonthDisplayHint');
+    dom.goalModeSelect = document.getElementById('goalModeSelect');
+    dom.goalTargetLabel = document.getElementById('goalTargetLabel');
+    dom.goalTargetAmountInput = document.getElementById('goalTargetAmountInput');
+    dom.goalTargetMonthGroup = document.getElementById('goalTargetMonthGroup');
+    dom.goalTargetMonthInput = document.getElementById('goalTargetMonthInput');
+    dom.goalPlanHint = document.getElementById('goalPlanHint');
+    dom.goalStartNowGroup = document.getElementById('goalStartNowGroup');
+    dom.goalStartNowToggle = document.getElementById('goalStartNowToggle');
+    dom.goalDefaultToggle = document.getElementById('goalDefaultToggle');
     dom.goalColorPickerRow = document.getElementById('goalColorPickerRow');
     dom.goalIconPickerRow = document.getElementById('goalIconPickerRow');
     dom.editingGoalId = document.getElementById('editingGoalId');
     dom.saveSavingsGoalBtn = document.getElementById('saveSavingsGoalBtn');
 
-    // Goal Contribute Modal
+    // Add or take out
     dom.goalContributeModal = document.getElementById('goalContributeModal');
-    dom.contributeModalTitle = document.getElementById('contributeModalTitle');
     dom.closeContributeModalBtn = document.getElementById('closeContributeModalBtn');
     dom.contributeGoalName = document.getElementById('contributeGoalName');
     dom.contributeCurrentSaved = document.getElementById('contributeCurrentSaved');
-    dom.contributeTargetTotal = document.getElementById('contributeTargetTotal');
+    dom.contributeHint = document.getElementById('contributeHint');
     dom.contributeAmountInput = document.getElementById('contributeAmountInput');
     dom.contributeSurplusChip = document.getElementById('contributeSurplusChip');
+    dom.potEntriesGroup = document.getElementById('potEntriesGroup');
+    dom.potEntriesList = document.getElementById('potEntriesList');
     dom.submitGoalProgressBtn = document.getElementById('submitGoalProgressBtn');
     dom.subtractGoalProgressBtn = document.getElementById('subtractGoalProgressBtn');
 
@@ -582,6 +584,12 @@
       const storedDismissed = localStorage.getItem(STORAGE_KEYS.DISMISSED_OVERSPENDS);
       state.dismissedOverspends = storedDismissed ? JSON.parse(storedDismissed) : [];
 
+      const storedClose = localStorage.getItem(STORAGE_KEYS.MONTH_CLOSE);
+      loadMonthClose(storedClose ? JSON.parse(storedClose) : null);
+      migrateSavingsGoals();
+      saveSavingsGoals();
+      saveDismissedOverspends();
+
     } catch (err) {
       console.error('Budgie: Error loading stored data:', err);
       state.transactions = [];
@@ -640,6 +648,25 @@
       localStorage.setItem(STORAGE_KEYS.SAVINGS_GOALS, JSON.stringify(state.savingsGoals));
     } catch (e) {
       console.error('Error saving savings goals:', e);
+    }
+  }
+
+  function loadMonthClose(data) {
+    state.monthClose = {
+      carryovers: {},
+      carryAccepted: [],
+      // First run: only ask about leftovers from months that end after this
+      leftoverDone: [shiftMonthKey(currentMonthKey(), -1)],
+      ...(data || {})
+    };
+    saveMonthClose();
+  }
+
+  function saveMonthClose() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.MONTH_CLOSE, JSON.stringify(state.monthClose));
+    } catch (e) {
+      console.error('Error saving month close:', e);
     }
   }
 
@@ -1488,25 +1515,6 @@
       .reduce((sum, r) => sum + getMonthlyEquivalent(r), 0);
   }
 
-  function getSavingsReservedForMonth(monthKey) {
-    let reserved = 0;
-    (state.savingsGoals || []).forEach(g => {
-      if (!g || g.completed) return;
-      const target = g.targetAmount || 0;
-      const saved = g.savedAmount || 0;
-      const remaining = Math.max(0, target - saved);
-      if (remaining <= 0) return;
-
-      if (g.targetMonth === monthKey) {
-        reserved += remaining;
-      } else if (g.targetMonth === 'all') {
-        const monthly = typeof g.monthlyContribution === 'number' ? g.monthlyContribution : 0;
-        reserved += Math.max(0, monthly);
-      }
-    });
-    return reserved;
-  }
-
   function persistDerivedMonthlyBudget(funBudget) {
     const rounded = Math.round(Math.max(0, funBudget) * 100) / 100;
     if (state.settings.monthlyBudget !== rounded) {
@@ -1566,6 +1574,8 @@
       : (receivedIncome + scheduledIncome);
 
     const savingsReserved = getSavingsReservedForMonth(monthKey);
+    const carryover = getCarryover(monthKey);
+    const isPastMonth = monthKey < currentMonthKey();
 
     const reservedBreakdown = [];
     let leftoverReserved = 0;
@@ -1574,7 +1584,8 @@
       const spent = (categoryTotalsById[cat.id] || categoryTotals[cat.name] || 0);
       const unpostedInCat = uncommitted.expenseByCategoryId[cat.id] || 0;
       const limit = cat.budgetLimit || 0;
-      const leftover = Math.max(0, limit - spent - unpostedInCat);
+      // Once a month is over, unspent gas and bill money is no longer held back
+      const leftover = isPastMonth ? 0 : Math.max(0, limit - spent - unpostedInCat);
       leftoverReserved += leftover;
       reservedBreakdown.push({
         id: cat.id,
@@ -1588,9 +1599,9 @@
     });
 
     const billsReserved = unpostedRecurringExpenses + leftoverReserved;
-    const availableRaw = projectedIncome - savingsReserved - unpostedRecurringExpenses - leftoverReserved - funSpent - reservedSpent;
+    const availableRaw = projectedIncome - carryover - savingsReserved - unpostedRecurringExpenses - leftoverReserved - funSpent - reservedSpent;
     const remaining = Math.max(0, availableRaw);
-    const displayBudgetFinal = Math.max(0, projectedIncome - savingsReserved - unpostedRecurringExpenses - leftoverReserved - reservedSpent);
+    const displayBudgetFinal = Math.max(0, projectedIncome - carryover - savingsReserved - unpostedRecurringExpenses - leftoverReserved - reservedSpent);
     const percentSpent = displayBudgetFinal > 0 ? Math.min(100, (funSpent / displayBudgetFinal) * 100) : (funSpent > 0 ? 100 : 0);
 
     const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
@@ -1626,6 +1637,7 @@
       categoryTotalsById,
       methodTotals,
       savingsReserved,
+      carryover,
       unpostedRecurringExpenses,
       leftoverReserved,
       reservedBreakdown,
@@ -1691,6 +1703,7 @@
       categoryTotalsById,
       methodTotals,
       savingsReserved: 0,
+      carryover: 0,
       unpostedRecurringExpenses: 0,
       leftoverReserved: 0,
       reservedBreakdown: [],
@@ -1704,6 +1717,7 @@
   }
 
   function renderGlanceBar() {
+    renderSavingsNotice();
     const metrics = getMonthBudgetModel();
     const sym = state.settings.currency;
 
@@ -2188,7 +2202,6 @@
     const monthKey = getSelectedAnalyticsMonthKey();
     const refDate = monthKeyToDate(monthKey);
     const metrics = isAllTime ? getAllTimeBudgetModel() : getMonthBudgetModel(refDate);
-    const liveMetrics = isAnalyticsLiveMonth() ? metrics : getMonthBudgetModel(new Date());
     const sym = state.settings.currency;
 
     updateInsightsPeriodChrome(metrics);
@@ -2284,9 +2297,8 @@
       renderUpcomingBills(refDate.getFullYear(), refDate.getMonth());
     }
 
-    checkMonthOverspends(liveMetrics);
-
-    renderSavingsGoals(liveMetrics);
+    renderMonthCloseCard();
+    renderSavingsGoals();
   }
 
   function renderBudgetWaterfall(metrics) {
@@ -2295,8 +2307,14 @@
     const rows = [
       { label: 'Income', value: metrics.projectedIncome, tone: 'income' }
     ];
+    if (metrics.carryover > 0.004) {
+      const from = formatMonthName(shiftMonthKey(metrics.monthKey, -1));
+      rows.push({ label: `Overspent in ${from}`, value: -metrics.carryover, tone: 'hold', canRemove: metrics.isCurrentMonth });
+    }
     if (metrics.savingsReserved > 0.004) {
-      rows.push({ label: 'Savings this month', value: -metrics.savingsReserved, tone: 'hold' });
+      rows.push({ label: 'Set aside in pots', value: -metrics.savingsReserved, tone: 'hold' });
+    } else if (metrics.savingsReserved < -0.004) {
+      rows.push({ label: 'Taken from pots', value: -metrics.savingsReserved, tone: 'income' });
     }
     if (metrics.unpostedRecurringExpenses > 0.004) {
       rows.push({ label: 'Bills (upcoming)', value: -metrics.unpostedRecurringExpenses, tone: 'hold' });
@@ -2318,7 +2336,7 @@
       const prefix = row.value < 0 ? '−' : '';
       return `
         <div class="waterfall-row ${row.tone}">
-          <span class="waterfall-label">${escapeHtml(row.label)}</span>
+          <span class="waterfall-label">${escapeHtml(row.label)}${row.canRemove ? ' <button type="button" class="text-link-btn" data-remove-carry>Remove</button>' : ''}</span>
           <span class="waterfall-val">${prefix}${sym}${Math.abs(row.value).toFixed(2)}</span>
         </div>
       `;
@@ -2529,261 +2547,412 @@
   }
 
   // ============================================================================
-  // SAVINGS GOALS & AUTOMATIC OVERSPEND ROLLOVER
+  // SAVINGS POTS
+  // A pot records money set aside. Every change is an entry tagged with the month
+  // whose money it came from, so a month's "Left to spend" is reduced exactly once.
+  // movedAmount is how much has really been transferred to the pot's account.
   // ============================================================================
-  function checkMonthOverspends(currentMetrics) {
-    if (!dom.overspendRecoveryBanner) return;
+  const DEFAULT_POT_ACCOUNT = 'Savings account';
 
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
-    const thisMonthKey = currentMonthKey(now);
-    const metrics = getMonthBudgetModel(now);
-    const budget = metrics.budget;
-    const sym = state.settings.currency;
-
-    const prevDate = new Date(currentYear, currentMonth, 0);
-    const prevMonthKey = currentMonthKey(prevDate);
-    const prevMonthName = prevDate.toLocaleString('default', { month: 'long', year: 'numeric' });
-    const currMonthName = now.toLocaleString('default', { month: 'long', year: 'numeric' });
-
-    const prevModel = getMonthBudgetModel(prevDate, { useExpectedFloor: true });
-    const prevFunSpent = prevModel.funSpent;
-    const prevBudget = prevModel.budget;
-    const prevOverspend = prevFunSpent - prevBudget;
-    const prevHasGoal = (state.savingsGoals || []).some(g => g.overspentMonth === prevMonthKey);
-    const prevDismissed = (state.dismissedOverspends || []).includes(prevMonthKey);
-
-    if (prevOverspend > 0 && !prevHasGoal && !prevDismissed) {
-      if (state.settings.autoRollOverspend) {
-        createOverspendRecoveryGoal(prevMonthKey, prevMonthName, prevOverspend, thisMonthKey, currMonthName, true);
-        dom.overspendRecoveryBanner.classList.add('hidden');
-        return;
-      }
-
-      state.pendingOverspendMonth = prevMonthKey;
-      state.pendingOverspendMonthName = prevMonthName;
-      state.pendingOverspendAmount = prevOverspend;
-      state.pendingTargetMonth = thisMonthKey;
-      state.pendingTargetMonthName = currMonthName;
-
-      if (!isAnalyticsLiveMonth()) {
-        dom.overspendRecoveryBanner.classList.add('hidden');
-        return;
-      }
-
-      dom.overspendBannerTitle.textContent = `${prevMonthName} Over Spendable`;
-      dom.overspendBannerDesc.textContent = `Fun spending exceeded spendable by ${sym}${prevOverspend.toFixed(2)} (${sym}${prevFunSpent.toFixed(2)} vs ${sym}${prevBudget.toFixed(2)}). Set a recovery savings goal for ${currMonthName}?`;
-      dom.rollOverspendBtnText.textContent = `Make ${currMonthName} Goal (${sym}${prevOverspend.toFixed(2)})`;
-      dom.overspendRecoveryBanner.classList.remove('hidden');
-      return;
-    }
-
-    const currOverspend = metrics.funSpent - budget;
-    const currHasGoal = (state.savingsGoals || []).some(g => g.overspentMonth === thisMonthKey);
-    const currDismissed = (state.dismissedOverspends || []).includes(thisMonthKey);
-
-    if (currOverspend > 0 && !currHasGoal && !currDismissed) {
-      const nextDate = new Date(currentYear, currentMonth + 1, 1);
-      const nextMonthKey = currentMonthKey(nextDate);
-      const nextMonthName = nextDate.toLocaleString('default', { month: 'long', year: 'numeric' });
-
-      state.pendingOverspendMonth = thisMonthKey;
-      state.pendingOverspendMonthName = currMonthName;
-      state.pendingOverspendAmount = currOverspend;
-      state.pendingTargetMonth = nextMonthKey;
-      state.pendingTargetMonthName = nextMonthName;
-
-      if (!isAnalyticsLiveMonth()) {
-        dom.overspendRecoveryBanner.classList.add('hidden');
-        return;
-      }
-
-      dom.overspendBannerTitle.textContent = `This Month Over Spendable`;
-      dom.overspendBannerDesc.textContent = `You are ${sym}${currOverspend.toFixed(2)} over spendable (${sym}${metrics.funSpent.toFixed(2)} spent of ${sym}${budget.toFixed(2)}). Roll this into a savings goal for ${nextMonthName}?`;
-      dom.rollOverspendBtnText.textContent = `Make ${nextMonthName} Goal (${sym}${currOverspend.toFixed(2)})`;
-      dom.overspendRecoveryBanner.classList.remove('hidden');
-      return;
-    }
-
-    dom.overspendRecoveryBanner.classList.add('hidden');
+  function roundCents(n) {
+    return Math.round(n * 100) / 100;
   }
 
-  function createOverspendRecoveryGoal(sourceMonthKey, sourceMonthName, amount, targetMonthKey, targetMonthName, isAuto = false) {
-    const cleanAmount = Math.round(amount * 100) / 100;
-    const sym = state.settings.currency;
-    const newGoal = {
+  function formatMonthName(monthKey) {
+    return monthKeyToDate(monthKey).toLocaleString('default', { month: 'long' });
+  }
+
+  function createPot(fields) {
+    return {
       id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-      name: `Recoup ${sourceMonthName} Overspend`,
-      targetAmount: cleanAmount,
+      name: 'Savings',
+      account: DEFAULT_POT_ACCOUNT,
+      mode: 'none', // 'monthly' | 'date' | 'none'
+      targetAmount: 0,
+      targetMonth: 'all',
+      monthlyContribution: 0,
       savedAmount: 0,
-      targetMonth: targetMonthKey,
-      color: '#F59E0B',
-      icon: 'dollar',
-      autoGeneratedFromOverspend: true,
-      overspentMonth: sourceMonthKey,
+      movedAmount: 0,
+      entries: [],
+      plannedMonth: '',
+      isDefault: false,
       completed: false,
-      createdAt: new Date().toISOString()
+      color: '#10B981',
+      icon: 'dollar',
+      createdAt: new Date().toISOString(),
+      ...fields
     };
+  }
 
-    if (!Array.isArray(state.savingsGoals)) {
-      state.savingsGoals = [];
+  // Convert goals saved by older versions. Pots already converted are left alone.
+  function migrateSavingsGoals() {
+    const now = currentMonthKey();
+    const pots = [];
+    (Array.isArray(state.savingsGoals) ? state.savingsGoals : []).forEach(g => {
+      if (!g) return;
+      if (Array.isArray(g.entries)) {
+        pots.push(g);
+        return;
+      }
+      const saved = g.savedAmount || 0;
+      const target = g.targetAmount || 0;
+      const reached = !!g.completed || (target > 0 && saved >= target);
+
+      if (g.autoGeneratedFromOverspend) {
+        // Overspending is now carried over by the budget itself
+        if (reached && g.overspentMonth && !state.dismissedOverspends.includes(g.overspentMonth)) {
+          state.dismissedOverspends.push(g.overspentMonth);
+        }
+        if (saved <= 0) return;
+        pots.push(createPot({ id: g.id, name: g.name, savedAmount: saved, color: g.color, icon: g.icon }));
+        return;
+      }
+
+      const hasDate = g.targetMonth && g.targetMonth !== 'all';
+      let mode = 'none';
+      if (hasDate && g.targetMonth >= now && !reached) mode = 'date';
+      else if (!hasDate && g.monthlyContribution > 0) mode = 'monthly';
+
+      pots.push(createPot({
+        id: g.id,
+        name: g.name,
+        mode,
+        targetAmount: target,
+        targetMonth: mode === 'date' ? g.targetMonth : 'all',
+        monthlyContribution: mode === 'monthly' ? g.monthlyContribution : 0,
+        savedAmount: saved,
+        completed: reached,
+        color: g.color || '#10B981',
+        icon: g.icon || 'dollar',
+        createdAt: g.createdAt || new Date().toISOString(),
+        // Goals for later months held nothing this month, so start them next month
+        plannedMonth: mode === 'date' && g.targetMonth > now ? now : ''
+      }));
+    });
+    state.savingsGoals = pots;
+    ensureDefaultPot();
+  }
+
+  function ensureDefaultPot() {
+    const pots = state.savingsGoals;
+    if (pots.length === 0 || pots.some(p => p.isDefault)) return;
+    const pot = pots.find(p => /emergency|rainy/i.test(p.name)) || pots[0];
+    pot.isDefault = true;
+  }
+
+  function setDefaultPot(pot) {
+    state.savingsGoals.forEach(p => { p.isDefault = p === pot; });
+  }
+
+  // What a pot should set aside in a month, given its balance before that amount
+  function getPotPlanAmount(pot, monthKey, balance) {
+    const target = pot.targetAmount || 0;
+    const remaining = target > 0 ? Math.max(0, target - balance) : Infinity;
+    if (pot.mode === 'monthly') {
+      return roundCents(Math.min(pot.monthlyContribution || 0, remaining));
     }
-    state.savingsGoals.unshift(newGoal);
+    if (pot.mode === 'date' && target > 0 && pot.targetMonth >= monthKey) {
+      const [y1, m1] = monthKey.split('-').map(Number);
+      const [y2, m2] = pot.targetMonth.split('-').map(Number);
+      const monthsLeft = (y2 - y1) * 12 + (m2 - m1) + 1;
+      return Math.min(remaining, Math.ceil(roundCents(remaining / monthsLeft * 100)) / 100);
+    }
+    return 0;
+  }
+
+  function updatePotCompleted(pot) {
+    pot.completed = pot.targetAmount > 0 && pot.savedAmount >= pot.targetAmount;
+  }
+
+  function addPotEntry(pot, amount, kind, monthKey = currentMonthKey()) {
+    pot.entries.push({
+      id: 'pe_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+      date: localDateStr(),
+      month: monthKey,
+      amount: roundCents(amount),
+      kind // 'plan' | 'add' | 'out' | 'leftover'
+    });
+    pot.savedAmount = roundCents((pot.savedAmount || 0) + amount);
+    updatePotCompleted(pot);
+  }
+
+  // Create or correct this month's planned entry for a pot
+  function applyPotPlan(pot, monthKey = currentMonthKey()) {
+    const existing = pot.entries.find(e => e.kind === 'plan' && e.month === monthKey);
+    if (existing) {
+      pot.entries = pot.entries.filter(e => e !== existing);
+      pot.savedAmount = roundCents(pot.savedAmount - existing.amount);
+    }
+    const amount = getPotPlanAmount(pot, monthKey, pot.savedAmount);
+    if (amount > 0) addPotEntry(pot, amount, 'plan', monthKey);
+    updatePotCompleted(pot);
+    pot.plannedMonth = monthKey;
+  }
+
+  // Runs on launch and when changing tabs, so a new month sets its money aside once
+  function ensureMonthlyPlans() {
+    const now = currentMonthKey();
+    const due = state.savingsGoals.filter(p => (p.plannedMonth || '') < now);
+    if (due.length === 0) return;
+    due.forEach(p => applyPotPlan(p, now));
     saveSavingsGoals();
+  }
 
-    if (dom.overspendRecoveryBanner) {
-      dom.overspendRecoveryBanner.classList.add('hidden');
+  function getSavingsReservedForMonth(monthKey) {
+    return roundCents(state.savingsGoals.reduce((sum, pot) =>
+      sum + (pot.entries || []).reduce((s, e) => e.month === monthKey ? s + e.amount : s, 0), 0));
+  }
+
+  // Net amount still to transfer, per real account. Negative means move it back.
+  function getAmountsToMove() {
+    const byAccount = {};
+    state.savingsGoals.forEach(p => {
+      const account = p.account || DEFAULT_POT_ACCOUNT;
+      byAccount[account] = roundCents((byAccount[account] || 0) + p.savedAmount - (p.movedAmount || 0));
+    });
+    return Object.entries(byAccount)
+      .filter(([, amount]) => Math.abs(amount) >= 0.01)
+      .map(([account, amount]) => ({ account, amount }));
+  }
+
+  // ---- Month close: overspending carries forward, leftovers go to a pot ----
+  function getMonthOverspend(monthKey) {
+    const hasSpending = state.transactions.some(t => t.type !== 'income' && getTxDateKey(t).slice(0, 7) === monthKey);
+    if (!hasSpending) return 0;
+    const model = getMonthBudgetModel(monthKeyToDate(monthKey), { useExpectedFloor: true });
+    return model.availableRaw < -0.004 ? roundCents(-model.availableRaw) : 0;
+  }
+
+  // Based on income actually received, never expected income
+  function getMonthLeftover(monthKey) {
+    const m = getMonthBudgetModel(monthKeyToDate(monthKey));
+    if (m.receivedIncome <= 0) return 0;
+    return Math.max(0, roundCents(
+      m.receivedIncome - m.spent - m.savingsReserved - m.unpostedRecurringExpenses - m.carryover
+    ));
+  }
+
+  // The current month follows edits to last month; earlier months keep their stored value
+  function getCarryover(monthKey) {
+    const close = state.monthClose;
+    if (monthKey !== currentMonthKey()) return close.carryovers[monthKey] || 0;
+    const prev = shiftMonthKey(monthKey, -1);
+    const applies = !state.dismissedOverspends.includes(prev) &&
+      (state.settings.autoRollOverspend !== false || close.carryAccepted.includes(prev));
+    const amount = applies ? getMonthOverspend(prev) : 0;
+    if ((close.carryovers[monthKey] || 0) !== amount) {
+      close.carryovers[monthKey] = amount;
+      saveMonthClose();
     }
+    return amount;
+  }
 
-    renderSavingsGoals();
+  function getPendingLeftover() {
+    const monthKey = shiftMonthKey(currentMonthKey(), -1);
+    if (state.monthClose.leftoverDone.includes(monthKey)) return null;
+    const amount = getMonthLeftover(monthKey);
+    return amount >= 1 ? { monthKey, amount } : null;
+  }
+
+  // Snapshot savings state and return a function that restores it
+  function snapshotSavings() {
+    const snap = JSON.stringify([state.savingsGoals, state.monthClose, state.dismissedOverspends]);
+    return () => {
+      [state.savingsGoals, state.monthClose, state.dismissedOverspends] = JSON.parse(snap);
+      refreshSavings();
+    };
+  }
+
+  function refreshSavings() {
+    saveSavingsGoals();
+    saveMonthClose();
+    saveDismissedOverspends();
     renderGlanceBar();
     renderAnalytics();
-
-    if (isAuto) {
-      showToast('Savings Goal Auto-Created', `Added ${sym}${cleanAmount.toFixed(2)} recovery goal for ${targetMonthName}`, 'dollar');
-    } else {
-      triggerHaptic(15);
-      showToast('Savings Goal Created', `Goal to recoup ${sym}${cleanAmount.toFixed(2)} added for ${targetMonthName}`, 'check');
-    }
   }
 
-  function renderSavingsGoals(metrics) {
-    if (!dom.savingsGoalsList) return;
+  function dismissCarryover() {
+    const undo = snapshotSavings();
+    const prev = shiftMonthKey(currentMonthKey(), -1);
+    triggerHaptic(12);
+    if (!state.dismissedOverspends.includes(prev)) state.dismissedOverspends.push(prev);
+    refreshSavings();
+    showToast('Not carried over', `${formatMonthName(prev)}'s overspending won't affect this month`, 'info', { label: 'Undo', onClick: undo });
+  }
 
-    if (!metrics) {
-      metrics = getMonthSpendMetrics();
-    }
+  function renderMonthCloseCard() {
+    if (!dom.monthCloseCard) return;
+    const prev = shiftMonthKey(currentMonthKey(), -1);
+    const prevName = formatMonthName(prev);
+    const card = dom.monthCloseCard;
+    card.classList.add('hidden');
+    card.innerHTML = '';
+    if (!isAnalyticsLiveMonth()) return;
 
-    const goals = state.savingsGoals || [];
-    const sym = state.settings.currency;
-    const now = new Date();
-    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-
-    // Summary calculations
-    let targetThisMonth = 0;
-    let savedTotal = 0;
-    let activeCount = 0;
-
-    goals.forEach(g => {
-      savedTotal += (g.savedAmount || 0);
-      const remainingGoal = Math.max(0, (g.targetAmount || 0) - (g.savedAmount || 0));
-      if (g.targetMonth === currentMonthKey) {
-        targetThisMonth += remainingGoal;
-      } else if (g.targetMonth === 'all' && !g.completed) {
-        targetThisMonth += Math.max(0, g.monthlyContribution || 0);
-      }
-      if (!g.completed && (g.savedAmount || 0) < g.targetAmount) {
-        activeCount++;
-      }
-    });
-
-    if (dom.activeGoalsCount) {
-      dom.activeGoalsCount.textContent = `${activeCount} active`;
-    }
-    if (dom.savingsTargetTotal) {
-      dom.savingsTargetTotal.textContent = `${sym}${targetThisMonth.toFixed(2)}`;
-    }
-    if (dom.savingsSavedTotal) {
-      dom.savingsSavedTotal.textContent = `${sym}${savedTotal.toFixed(2)}`;
-    }
-    if (dom.savingsMonthlySurplus) {
-      const netCash = metrics.netBalance;
-      const sign = netCash >= 0 ? '+' : '-';
-      dom.savingsMonthlySurplus.textContent = `${sign}${sym}${Math.abs(netCash).toFixed(2)}`;
-      dom.savingsMonthlySurplus.style.color = netCash >= 0 ? 'var(--primary-light)' : 'var(--accent-rose)';
-    }
-
-    if (goals.length === 0) {
-      dom.savingsGoalsList.innerHTML = '';
-      if (dom.savingsGoalsEmptyState) {
-        dom.savingsGoalsEmptyState.classList.remove('hidden');
-      }
+    const undecidedOverspend = state.settings.autoRollOverspend === false &&
+      !state.dismissedOverspends.includes(prev) && !state.monthClose.carryAccepted.includes(prev);
+    const over = undecidedOverspend ? getMonthOverspend(prev) : 0;
+    if (over > 0) {
+      card.innerHTML = `
+        <h3 class="card-subtitle">You went ${formatMoney(over)} over in ${prevName}</h3>
+        <p class="month-close-desc">Take it off this month's left to spend?</p>
+        <div class="month-close-actions">
+          <button type="button" class="action-btn primary-btn" data-close-action="carry">Take it off</button>
+          <button type="button" class="action-btn outline-btn" data-close-action="nocarry">Don't</button>
+        </div>`;
+      card.classList.remove('hidden');
       return;
     }
 
-    if (dom.savingsGoalsEmptyState) {
-      dom.savingsGoalsEmptyState.classList.add('hidden');
+    const leftover = getPendingLeftover();
+    if (!leftover) return;
+    const pots = state.savingsGoals;
+    const options = pots.length > 0
+      ? pots.map(p => `<option value="${escapeHtml(p.id)}" ${p.isDefault ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')
+      : '<option value="new">Emergency fund (new pot)</option>';
+    card.innerHTML = `
+      <h3 class="card-subtitle">You had ${formatMoney(leftover.amount)} left in ${prevName}</h3>
+      <p class="month-close-desc">Put it in a pot. This won't change what you can spend this month.</p>
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label for="leftoverAmountInput" class="form-label">Amount</label>
+          <input type="number" id="leftoverAmountInput" class="form-input" min="0.01" max="${leftover.amount}" step="0.01" value="${leftover.amount.toFixed(2)}">
+        </div>
+        <div class="form-group flex-1">
+          <label for="leftoverPotSelect" class="form-label">Pot</label>
+          <select id="leftoverPotSelect" class="form-input select-input">${options}</select>
+        </div>
+      </div>
+      <div class="month-close-actions">
+        <button type="button" class="action-btn primary-btn" data-close-action="sweep">Put in pot</button>
+        <button type="button" class="action-btn outline-btn" data-close-action="skip">Skip</button>
+      </div>`;
+    card.classList.remove('hidden');
+  }
+
+  function handleMonthCloseAction(action) {
+    const prev = shiftMonthKey(currentMonthKey(), -1);
+    const undo = snapshotSavings();
+    const undoAction = { label: 'Undo', onClick: undo };
+
+    if (action === 'nocarry') {
+      dismissCarryover();
+      return;
     }
-
-    let html = '';
-    goals.forEach(goal => {
-      const saved = goal.savedAmount || 0;
-      const target = goal.targetAmount || 0;
-      const percent = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
-      const isComplete = goal.completed || (target > 0 && saved >= target);
-      const remaining = Math.max(0, target - saved);
-
-      let monthLabel = 'Ongoing';
-      if (goal.targetMonth && goal.targetMonth !== 'all') {
-        const parts = goal.targetMonth.split('-');
-        if (parts.length === 2) {
-          const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
-          monthLabel = d.toLocaleString('default', { month: 'short', year: 'numeric' });
-        }
+    triggerHaptic(15);
+    if (action === 'carry') {
+      state.monthClose.carryAccepted.push(prev);
+      refreshSavings();
+      showToast('Carried over', `Taken off ${formatMonthName(currentMonthKey())}`, 'check', undoAction);
+    } else if (action === 'skip') {
+      state.monthClose.leftoverDone.push(prev);
+      refreshSavings();
+      showToast('Skipped', `${formatMonthName(prev)}'s leftover wasn't put in a pot`, 'info', undoAction);
+    } else if (action === 'sweep') {
+      const leftover = getPendingLeftover();
+      if (!leftover) return;
+      const amount = parseFloat(document.getElementById('leftoverAmountInput').value);
+      if (isNaN(amount) || amount <= 0 || amount > leftover.amount) {
+        showToast('Check the amount', `Enter up to ${formatMoney(leftover.amount)}`, 'info');
+        return;
       }
+      let pot = state.savingsGoals.find(p => p.id === document.getElementById('leftoverPotSelect').value);
+      if (!pot) {
+        pot = createPot({ name: 'Emergency fund', isDefault: true, plannedMonth: currentMonthKey(), color: '#3B82F6', icon: 'activity' });
+        state.savingsGoals.push(pot);
+      }
+      addPotEntry(pot, amount, 'leftover', prev);
+      state.monthClose.leftoverDone.push(prev);
+      refreshSavings();
+      showToast('Put in pot', `${formatMoney(amount)} to ${pot.name}`, 'check', undoAction);
+    }
+  }
 
-      const barBg = isComplete ? 'linear-gradient(90deg, #10B981, #34D399)' : (goal.color || '#10B981');
+  function renderSavingsNotice() {
+    if (!dom.savingsNotice) return;
+    const leftover = getPendingLeftover();
+    const toMove = getAmountsToMove().filter(m => m.amount > 0);
+    let text = '';
+    if (leftover) {
+      text = `You had ${formatMoney(leftover.amount)} left in ${formatMonthName(leftover.monthKey)}. Choose a pot`;
+    } else if (toMove.length > 0) {
+      const total = toMove.reduce((s, m) => s + m.amount, 0);
+      text = toMove.length === 1
+        ? `Move ${formatMoney(total)} to ${toMove[0].account}`
+        : `Move ${formatMoney(total)} to your accounts`;
+    }
+    dom.savingsNoticeText.textContent = text;
+    dom.savingsNotice.classList.toggle('hidden', !text);
+  }
 
-      html += `
-        <div class="goal-item-card ${isComplete ? 'completed' : ''}" data-goal-id="${goal.id}">
+  function describePotPlan(pot) {
+    if (pot.completed) return 'Target reached';
+    const now = currentMonthKey();
+    if (pot.mode === 'monthly' && pot.monthlyContribution > 0) {
+      return `${formatMoney(pot.monthlyContribution)} a month`;
+    }
+    if (pot.mode === 'date') {
+      if (pot.targetMonth < now) return 'Target date passed';
+      const entry = pot.entries.find(e => e.kind === 'plan' && e.month === now);
+      const next = shiftMonthKey(now, 1);
+      const amount = entry ? entry.amount : getPotPlanAmount(pot, next, pot.savedAmount);
+      return `${formatMoney(amount)} a month until ${formatMonthLabel(pot.targetMonth)}`;
+    }
+    return 'Add whenever you like';
+  }
+
+  function renderSavingsGoals() {
+    if (!dom.savingsGoalsList) return;
+    const pots = state.savingsGoals;
+    const moves = getAmountsToMove();
+    const signed = (n) => `${n < 0 ? '-' : ''}${formatMoney(n)}`;
+
+    dom.savingsSavedTotal.textContent = formatMoney(pots.reduce((s, p) => s + p.savedAmount, 0));
+    dom.savingsThisMonth.textContent = signed(getSavingsReservedForMonth(currentMonthKey()));
+    dom.savingsToMoveTotal.textContent = signed(moves.reduce((s, m) => s + m.amount, 0));
+    dom.savingsSummaryGrid.classList.toggle('hidden', pots.length === 0);
+    dom.savingsGoalsEmptyState.classList.toggle('hidden', pots.length > 0);
+
+    dom.savingsMoveList.innerHTML = moves.map(m => `
+      <div class="move-row">
+        <span>${m.amount > 0
+          ? `Move <strong>${formatMoney(m.amount)}</strong> to ${escapeHtml(m.account)}`
+          : `Move <strong>${formatMoney(m.amount)}</strong> back from ${escapeHtml(m.account)}`}</span>
+        <button type="button" class="action-btn primary-btn" data-move-account="${escapeHtml(m.account)}">I moved it</button>
+      </div>
+    `).join('');
+
+    dom.savingsGoalsList.innerHTML = pots.map(pot => {
+      const color = pot.color || '#10B981';
+      const target = pot.targetAmount || 0;
+      const percent = target > 0 ? Math.min(100, Math.floor((pot.savedAmount / target) * 100)) : 0;
+      return `
+        <div class="goal-item-card ${pot.completed ? 'completed' : ''}">
           <div class="goal-header">
             <div class="goal-left">
-              <div class="goal-icon-box" style="background: ${goal.color || '#10B981'}20; color: ${goal.color || '#10B981'};">
-                ${getIconSvg(goal.icon || 'dollar')}
-              </div>
+              <div class="goal-icon-box" style="background: ${color}20; color: ${color};">${getIconSvg(pot.icon || 'dollar')}</div>
               <div class="goal-title-col">
-                <div class="goal-name-row">
-                  <span class="goal-name">${escapeHtml(goal.name)}</span>
-                  ${goal.autoGeneratedFromOverspend ? '<span class="goal-overspend-tag">Overspend Recoup</span>' : ''}
-                </div>
-                <span class="goal-month-tag">${monthLabel}</span>
+                <span class="goal-name">${escapeHtml(pot.name)}</span>
+                <span class="goal-month-tag">${escapeHtml(pot.account || DEFAULT_POT_ACCOUNT)}${pot.isDefault ? ' · gets leftovers' : ''}</span>
               </div>
             </div>
             <div class="goal-right-metrics">
-              <span class="goal-amount-main">${sym}${saved.toFixed(2)}</span>
-              <span class="goal-amount-sub">of ${sym}${target.toFixed(2)}</span>
+              <span class="goal-amount-main">${formatMoney(pot.savedAmount)}</span>
+              ${target > 0 ? `<span class="goal-amount-sub">of ${formatMoney(target)}</span>` : ''}
             </div>
           </div>
-
-          <div class="goal-progress-wrap">
-            <div class="goal-track">
-              <div class="goal-bar-fill" style="width: ${percent}%; background: ${barBg};"></div>
-            </div>
-            <div class="goal-meta-row">
-              <span class="goal-percent-txt" style="color: ${isComplete ? 'var(--primary-light)' : 'var(--text-main)'};">${percent}% saved</span>
-              <span class="goal-remaining-txt ${isComplete ? 'complete' : ''}">${isComplete ? 'Goal Achieved 🎉' : `${sym}${remaining.toFixed(2)} remaining`}</span>
-            </div>
+          ${target > 0 ? `<div class="goal-track"><div class="goal-bar-fill" style="width: ${percent}%; background: ${color};"></div></div>` : ''}
+          <div class="goal-meta-row">
+            <span class="goal-remaining-txt ${pot.completed ? 'complete' : ''}">${describePotPlan(pot)}</span>
           </div>
-
-          <div class="goal-actions-bar">
-            <button type="button" class="goal-contribute-btn" data-action="contribute" data-goal-id="${goal.id}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-              <span>Contribute</span>
-            </button>
-            <div class="goal-manage-btns">
-              <button type="button" class="goal-icon-btn" data-action="edit" data-goal-id="${goal.id}" aria-label="Edit goal">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                </svg>
-              </button>
-              <button type="button" class="goal-icon-btn delete" data-action="delete" data-goal-id="${goal.id}" aria-label="Delete goal">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
-              </button>
-            </div>
+          <div class="pot-actions">
+            <button type="button" class="rec-btn-small" data-action="contribute" data-goal-id="${escapeHtml(pot.id)}">Add or take out</button>
+            <button type="button" class="rec-btn-small" data-action="edit" data-goal-id="${escapeHtml(pot.id)}">Edit</button>
+            <button type="button" class="rec-btn-small" data-action="delete" data-goal-id="${escapeHtml(pot.id)}">Delete</button>
           </div>
         </div>
       `;
-    });
-
-    dom.savingsGoalsList.innerHTML = html;
+    }).join('');
   }
 
   // ============================================================================
@@ -2989,436 +3158,298 @@
   }
 
   // ============================================================================
-  // SAVINGS GOALS MANAGER & MODALS
+  // SAVINGS POT FORMS & ACTIONS
   // ============================================================================
   function setupSavingsGoalsManager() {
     if (!dom.savingsGoalModal) return;
 
-    // Helper: update active state on color picker buttons
-    function setActiveColor(color) {
-      state.newGoalColor = color;
-      if (dom.goalColorPickerRow) {
-        dom.goalColorPickerRow.querySelectorAll('.color-opt').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-color') === color);
-        });
-      }
-    }
-
-    // Helper: update active state on icon picker buttons
-    function setActiveIcon(icon) {
-      state.newGoalIcon = icon;
-      if (dom.goalIconPickerRow) {
-        dom.goalIconPickerRow.querySelectorAll('.icon-opt').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-icon') === icon);
-        });
-      }
-    }
-
-    // Color picker
-    if (dom.goalColorPickerRow) {
-      dom.goalColorPickerRow.querySelectorAll('.color-opt').forEach(btn => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(10);
-          setActiveColor(btn.getAttribute('data-color'));
-        });
-      });
-    }
-
-    // Icon picker
-    if (dom.goalIconPickerRow) {
-      dom.goalIconPickerRow.querySelectorAll('.icon-opt').forEach(btn => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(10);
-          setActiveIcon(btn.getAttribute('data-icon'));
-        });
-      });
-    }
-
-    // Target month select
-    function updateGoalMonthUi() {
-      if (!dom.goalTargetMonthSelect) return;
-      const val = dom.goalTargetMonthSelect.value;
-      if (val === 'custom') {
-        if (dom.goalCustomMonthInput) {
-          dom.goalCustomMonthInput.classList.remove('hidden');
-          const now = new Date();
-          if (!dom.goalCustomMonthInput.value) {
-            dom.goalCustomMonthInput.value = currentMonthKey(now);
-          }
-        }
-        if (dom.goalMonthDisplayHint) dom.goalMonthDisplayHint.textContent = 'Custom target month selected';
-        if (dom.goalMonthlyContributionGroup) dom.goalMonthlyContributionGroup.classList.add('hidden');
-      } else {
-        if (dom.goalCustomMonthInput) dom.goalCustomMonthInput.classList.add('hidden');
-        if (val === 'next') {
-          if (dom.goalMonthDisplayHint) dom.goalMonthDisplayHint.textContent = 'Held from next month\'s daily spend until filled';
-          if (dom.goalMonthlyContributionGroup) dom.goalMonthlyContributionGroup.classList.add('hidden');
-        } else if (val === 'all') {
-          if (dom.goalMonthDisplayHint) dom.goalMonthDisplayHint.textContent = 'Ongoing total. Set a monthly amount below to hold from daily spend.';
-          if (dom.goalMonthlyContributionGroup) dom.goalMonthlyContributionGroup.classList.remove('hidden');
-        } else {
-          if (dom.goalMonthDisplayHint) dom.goalMonthDisplayHint.textContent = 'Unfilled amount is held back from this month\'s daily spend';
-          if (dom.goalMonthlyContributionGroup) dom.goalMonthlyContributionGroup.classList.add('hidden');
-        }
-      }
-    }
-
-    if (dom.goalTargetMonthSelect) {
-      dom.goalTargetMonthSelect.addEventListener('change', updateGoalMonthUi);
-    }
-
-    // Preset chips
-    if (dom.goalPresetChips) {
-      dom.goalPresetChips.querySelectorAll('.goal-preset-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          triggerHaptic(12);
-          const preset = chip.getAttribute('data-preset');
-          if (preset === 'recoup') {
-            const overspendAmt = state.pendingOverspendAmount > 0 ? state.pendingOverspendAmount : 150;
-            dom.goalNameInput.value = state.pendingOverspendMonthName ? `Recoup ${state.pendingOverspendMonthName} Overspend` : 'Recoup Overspend';
-            dom.goalTargetAmountInput.value = overspendAmt.toFixed(2);
-            setActiveColor('#F59E0B');
-            setActiveIcon('dollar');
-          } else if (preset === 'emergency') {
-            dom.goalNameInput.value = 'Emergency Buffer';
-            dom.goalTargetAmountInput.value = '500';
-            setActiveColor('#3B82F6');
-            setActiveIcon('activity');
-          } else if (preset === 'vacation') {
-            dom.goalNameInput.value = 'Vacation Fund';
-            dom.goalTargetAmountInput.value = '300';
-            setActiveColor('#EC4899');
-            setActiveIcon('gift');
-          } else if (preset === 'gadget') {
-            dom.goalNameInput.value = 'New Tech / Gadget';
-            dom.goalTargetAmountInput.value = '250';
-            setActiveColor('#8B5CF6');
-            setActiveIcon('box');
-          } else if (preset === 'rainy') {
-            dom.goalNameInput.value = 'Rainy Day Fund';
-            dom.goalTargetAmountInput.value = '200';
-            setActiveColor('#10B981');
-            setActiveIcon('star');
-          }
-        });
-      });
-    }
-
-    // Open Add Goal modal
-    const openAddModal = (goalToEdit = null) => {
-      triggerHaptic(15);
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth();
-
-      if (goalToEdit) {
-        dom.savingsGoalModalTitle.textContent = 'Edit Savings Goal';
-        dom.editingGoalId.value = goalToEdit.id;
-        dom.goalNameInput.value = goalToEdit.name;
-        dom.goalTargetAmountInput.value = goalToEdit.targetAmount;
-        dom.goalSavedAmountInput.value = goalToEdit.savedAmount || 0;
-
-        if (goalToEdit.targetMonth === 'all') {
-          dom.goalTargetMonthSelect.value = 'all';
-          dom.goalCustomMonthInput.classList.add('hidden');
-        } else if (goalToEdit.targetMonth) {
-          const currentMonthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-          const nextDate = new Date(currentYear, currentMonth + 1, 1);
-          const nextMonthKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-
-          if (goalToEdit.targetMonth === currentMonthKey) {
-            dom.goalTargetMonthSelect.value = 'current';
-            dom.goalCustomMonthInput.classList.add('hidden');
-          } else if (goalToEdit.targetMonth === nextMonthKey) {
-            dom.goalTargetMonthSelect.value = 'next';
-            dom.goalCustomMonthInput.classList.add('hidden');
-          } else {
-            dom.goalTargetMonthSelect.value = 'custom';
-            dom.goalCustomMonthInput.value = goalToEdit.targetMonth;
-            dom.goalCustomMonthInput.classList.remove('hidden');
-          }
-        }
-        setActiveColor(goalToEdit.color || '#10B981');
-        setActiveIcon(goalToEdit.icon || 'dollar');
-        if (dom.goalMonthlyContributionInput) {
-          dom.goalMonthlyContributionInput.value = goalToEdit.monthlyContribution || 0;
-        }
-      } else {
-        dom.savingsGoalModalTitle.textContent = 'New Savings Goal';
-        dom.editingGoalId.value = '';
-        dom.goalNameInput.value = '';
-        dom.goalTargetAmountInput.value = '';
-        dom.goalSavedAmountInput.value = '0';
-        dom.goalTargetMonthSelect.value = 'current';
-        if (dom.goalMonthlyContributionInput) {
-          dom.goalMonthlyContributionInput.value = '0';
-        }
-        setActiveColor('#10B981');
-        setActiveIcon('dollar');
-      }
-      updateGoalMonthUi();
-
-      dom.savingsGoalModal.classList.remove('hidden');
-      dom.goalNameInput.focus();
+    const TEMPLATES = {
+      emergency: { name: 'Emergency fund', account: DEFAULT_POT_ACCOUNT, color: '#3B82F6', icon: 'activity' },
+      roth: { name: 'Retirement', account: 'Roth IRA', color: '#8B5CF6', icon: 'star' },
+      vacation: { name: 'Vacation', account: DEFAULT_POT_ACCOUNT, color: '#EC4899', icon: 'gift' },
+      purchase: { name: 'Big purchase', account: DEFAULT_POT_ACCOUNT, color: '#F59E0B', icon: 'box' }
     };
 
-    if (dom.openAddGoalBtn) {
-      dom.openAddGoalBtn.addEventListener('click', () => openAddModal());
-    }
-    if (dom.emptyAddGoalBtn) {
-      dom.emptyAddGoalBtn.addEventListener('click', () => openAddModal());
-    }
-
-    if (dom.closeSavingsGoalModalBtn) {
-      dom.closeSavingsGoalModalBtn.addEventListener('click', () => {
-        triggerHaptic(10);
-        dom.savingsGoalModal.classList.add('hidden');
+    function setActiveColor(color) {
+      state.newGoalColor = color;
+      dom.goalColorPickerRow.querySelectorAll('.color-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-color') === color);
       });
     }
 
-    // Save Savings Goal
-    if (dom.saveSavingsGoalBtn) {
-      dom.saveSavingsGoalBtn.addEventListener('click', () => {
-        const name = dom.goalNameInput.value.trim() || 'Savings Goal';
-        const targetAmount = parseFloat(dom.goalTargetAmountInput.value);
-
-        if (isNaN(targetAmount) || targetAmount <= 0) {
-          triggerHaptic(20);
-          showToast('Invalid Target', 'Please enter a target amount greater than 0', 'info');
-          dom.goalTargetAmountInput.focus();
-          return;
-        }
-
-        const savedAmount = Math.max(0, parseFloat(dom.goalSavedAmountInput.value) || 0);
-        const now = new Date();
-        const currentYear = now.getFullYear();
-        const currentMonth = now.getMonth();
-        let targetMonth = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-
-        const selMonth = dom.goalTargetMonthSelect.value;
-        if (selMonth === 'next') {
-          const nextDate = new Date(currentYear, currentMonth + 1, 1);
-          targetMonth = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-        } else if (selMonth === 'all') {
-          targetMonth = 'all';
-        } else if (selMonth === 'custom' && dom.goalCustomMonthInput.value) {
-          targetMonth = dom.goalCustomMonthInput.value;
-        }
-
-        const monthlyContribution = Math.max(0, parseFloat(dom.goalMonthlyContributionInput ? dom.goalMonthlyContributionInput.value : 0) || 0);
-
-        const editId = dom.editingGoalId.value;
-        if (editId) {
-          const goal = (state.savingsGoals || []).find(g => g.id === editId);
-          if (goal) {
-            goal.name = name;
-            goal.targetAmount = parseFloat(targetAmount.toFixed(2));
-            goal.savedAmount = parseFloat(savedAmount.toFixed(2));
-            goal.targetMonth = targetMonth;
-            goal.monthlyContribution = monthlyContribution;
-            goal.color = state.newGoalColor || '#10B981';
-            goal.icon = state.newGoalIcon || 'dollar';
-            goal.completed = goal.savedAmount >= goal.targetAmount;
-          }
-          showToast('Goal Updated', `${name} updated successfully`, 'check');
-        } else {
-          const newGoal = {
-            id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-            name,
-            targetAmount: parseFloat(targetAmount.toFixed(2)),
-            savedAmount: parseFloat(savedAmount.toFixed(2)),
-            targetMonth,
-            monthlyContribution,
-            color: state.newGoalColor || '#10B981',
-            icon: state.newGoalIcon || 'dollar',
-            autoGeneratedFromOverspend: false,
-            completed: savedAmount >= targetAmount,
-            createdAt: new Date().toISOString()
-          };
-          if (!Array.isArray(state.savingsGoals)) {
-            state.savingsGoals = [];
-          }
-          state.savingsGoals.unshift(newGoal);
-          showToast('Goal Created', `Target: ${state.settings.currency}${targetAmount.toFixed(2)} for ${name}`, 'check');
-        }
-
-        triggerHaptic(15);
-        saveSavingsGoals();
-        dom.savingsGoalModal.classList.add('hidden');
-        renderSavingsGoals();
-        renderGlanceBar();
-        renderAnalytics();
+    function setActiveIcon(icon) {
+      state.newGoalIcon = icon;
+      dom.goalIconPickerRow.querySelectorAll('.icon-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-icon') === icon);
       });
     }
 
-    // Click delegation on goal cards (Contribute, Edit, Delete)
-    if (dom.savingsGoalsList) {
-      dom.savingsGoalsList.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-action]');
-        if (!btn) return;
-        const action = btn.getAttribute('data-action');
-        const goalId = btn.getAttribute('data-goal-id');
-        const goal = (state.savingsGoals || []).find(g => g.id === goalId);
-        if (!goal) return;
+    const num = (input) => Math.max(0, roundCents(parseFloat(input.value) || 0));
+    const editingPot = () => state.savingsGoals.find(g => g.id === dom.editingGoalId.value);
 
-        if (action === 'contribute') {
-          openContributeModal(goal);
-        } else if (action === 'edit') {
-          openAddModal(goal);
-        } else if (action === 'delete') {
-          triggerHaptic(20);
-          const goalIdx = state.savingsGoals.indexOf(goal);
-          const month = goal.overspentMonth;
-          // Dismiss the month too, or auto-roll would recreate this goal immediately
-          const dismissMonth = month && !state.dismissedOverspends.includes(month);
-          const refreshGoals = () => {
-            saveSavingsGoals();
-            saveDismissedOverspends();
-            renderSavingsGoals();
-            renderGlanceBar();
-            renderAnalytics();
-          };
-
-          state.savingsGoals.splice(goalIdx, 1);
-          if (dismissMonth) state.dismissedOverspends.push(month);
-          refreshGoals();
-          showToast('Goal Removed', `Deleted ${goal.name}`, 'trash', {
-            label: 'Undo',
-            onClick: () => {
-              state.savingsGoals.splice(goalIdx, 0, goal);
-              if (dismissMonth) state.dismissedOverspends = state.dismissedOverspends.filter(m => m !== month);
-              refreshGoals();
-            }
-          });
-        }
-      });
+    // Read the plan fields as they would be saved
+    function readPlan() {
+      const mode = dom.goalModeSelect.value;
+      return {
+        mode,
+        targetAmount: num(dom.goalTargetAmountInput),
+        targetMonth: mode === 'date' ? dom.goalTargetMonthInput.value : 'all',
+        monthlyContribution: mode === 'monthly' ? num(dom.goalMonthlyContributionInput) : 0
+      };
     }
 
-    // Contribute Modal
-    function openContributeModal(goal) {
-      triggerHaptic(15);
-      state.contributingGoalId = goal.id;
-      const sym = state.settings.currency;
+    function updateFormUi() {
+      const plan = readPlan();
+      const isNew = !editingPot();
+      dom.goalMonthlyContributionGroup.classList.toggle('hidden', plan.mode !== 'monthly');
+      dom.goalTargetMonthGroup.classList.toggle('hidden', plan.mode !== 'date');
+      dom.goalTargetLabel.textContent = plan.mode === 'date' ? 'Target amount' : 'Target amount (optional)';
+      dom.goalStartNowGroup.classList.toggle('hidden', !isNew || plan.mode === 'none');
 
-      dom.contributeGoalName.textContent = goal.name;
-      dom.contributeCurrentSaved.textContent = `${sym}${(goal.savedAmount || 0).toFixed(2)}`;
-      dom.contributeTargetTotal.textContent = `${sym}${(goal.targetAmount || 0).toFixed(2)}`;
-      dom.contributeAmountInput.value = '';
-
-      // Update surplus chip text and value
-      const metrics = getMonthSpendMetrics();
-      const positiveSurplus = Math.max(0, metrics.netBalance);
-      if (dom.contributeSurplusChip) {
-        dom.contributeSurplusChip.textContent = `+Surplus (${sym}${positiveSurplus.toFixed(0)})`;
-        dom.contributeSurplusChip.setAttribute('data-add', positiveSurplus > 0 ? positiveSurplus.toFixed(2) : '50');
+      let hint = '';
+      if (plan.mode === 'date' && plan.targetAmount > 0 && plan.targetMonth) {
+        const now = currentMonthKey();
+        const start = isNew && !dom.goalStartNowToggle.checked ? shiftMonthKey(now, 1) : now;
+        const amount = getPotPlanAmount(plan, start, num(dom.goalSavedAmountInput));
+        hint = plan.targetMonth < start
+          ? 'Pick a later month'
+          : `About ${formatMoney(amount)} a month until ${formatMonthLabel(plan.targetMonth)}`;
+      } else if (plan.mode === 'monthly') {
+        hint = 'Set aside at the start of each month, before you can spend it.';
       }
+      dom.goalPlanHint.textContent = hint;
+    }
+
+    dom.goalColorPickerRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('.color-opt');
+      if (btn) setActiveColor(btn.getAttribute('data-color'));
+    });
+    dom.goalIconPickerRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('.icon-opt');
+      if (btn) setActiveIcon(btn.getAttribute('data-icon'));
+    });
+    dom.goalPresetChips.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-preset]');
+      if (!chip) return;
+      triggerHaptic(12);
+      const t = TEMPLATES[chip.getAttribute('data-preset')];
+      dom.goalNameInput.value = t.name;
+      dom.goalAccountInput.value = t.account;
+      setActiveColor(t.color);
+      setActiveIcon(t.icon);
+    });
+    dom.savingsGoalModal.addEventListener('input', updateFormUi);
+    dom.savingsGoalModal.addEventListener('change', updateFormUi);
+
+    function openPotModal(pot = null) {
+      triggerHaptic(15);
+      const p = pot || createPot({ name: '', mode: 'monthly', isDefault: state.savingsGoals.length === 0 });
+      dom.editingGoalId.value = pot ? pot.id : '';
+      dom.savingsGoalModalTitle.textContent = pot ? 'Edit pot' : 'New pot';
+      dom.goalPresetGroup.classList.toggle('hidden', !!pot);
+      dom.goalNameInput.value = p.name;
+      dom.goalAccountInput.value = p.account;
+      dom.goalSavedLabel.textContent = pot ? 'In this pot now' : 'Already in that account for this';
+      dom.goalSavedAmountInput.value = p.savedAmount || (pot ? 0 : '');
+      dom.goalModeSelect.value = p.mode;
+      dom.goalMonthlyContributionInput.value = p.monthlyContribution || '';
+      dom.goalTargetAmountInput.value = p.targetAmount || '';
+      dom.goalTargetMonthInput.value = p.targetMonth !== 'all' ? p.targetMonth : '';
+      dom.goalStartNowToggle.checked = true;
+      dom.goalDefaultToggle.checked = p.isDefault;
+      setActiveColor(p.color);
+      setActiveIcon(p.icon);
+      updateFormUi();
+      dom.savingsGoalModal.classList.remove('hidden');
+      if (!pot) dom.goalNameInput.focus();
+    }
+
+    function savePot() {
+      const plan = readPlan();
+      const name = dom.goalNameInput.value.trim();
+      const fail = (msg, input) => {
+        showToast('Almost there', msg, 'info');
+        input.focus();
+      };
+      const now = currentMonthKey();
+      const existing = editingPot();
+      const startNow = !!existing || dom.goalStartNowToggle.checked;
+
+      if (!name) return fail('Give the pot a name', dom.goalNameInput);
+      if (plan.mode === 'monthly' && plan.monthlyContribution <= 0) {
+        return fail('Enter a monthly amount', dom.goalMonthlyContributionInput);
+      }
+      if (plan.mode === 'date') {
+        if (plan.targetAmount <= 0) return fail('Enter a target amount', dom.goalTargetAmountInput);
+        const planUnchanged = existing && existing.targetMonth === plan.targetMonth;
+        const earliest = startNow ? now : shiftMonthKey(now, 1);
+        if (!/^\d{4}-\d{2}$/.test(plan.targetMonth) || (!planUnchanged && plan.targetMonth < earliest)) {
+          return fail('Pick a target month that has not passed', dom.goalTargetMonthInput);
+        }
+      }
+
+      const undo = snapshotSavings();
+      const balance = num(dom.goalSavedAmountInput);
+      const fields = {
+        name,
+        account: dom.goalAccountInput.value.trim() || DEFAULT_POT_ACCOUNT,
+        color: state.newGoalColor || '#10B981',
+        icon: state.newGoalIcon || 'dollar'
+      };
+
+      let pot = existing;
+      if (pot) {
+        const planChanged = ['mode', 'targetAmount', 'targetMonth', 'monthlyContribution']
+          .some(k => pot[k] !== plan[k]);
+        // Typing a new balance corrects the record; it is not this month's money
+        const previousMode = pot.mode;
+        const correction = roundCents(balance - pot.savedAmount);
+        Object.assign(pot, fields, plan);
+        pot.savedAmount = balance;
+        pot.movedAmount = roundCents((pot.movedAmount || 0) + correction);
+        // A pot told to start next month stays untouched this month
+        const waiting = previousMode !== 'none' && pot.plannedMonth === now &&
+          !pot.entries.some(e => e.kind === 'plan' && e.month === now);
+        if (planChanged && !waiting) applyPotPlan(pot, now);
+        else updatePotCompleted(pot);
+      } else {
+        pot = createPot({ ...fields, ...plan, savedAmount: balance, movedAmount: balance });
+        updatePotCompleted(pot);
+        state.savingsGoals.push(pot);
+        if (startNow) applyPotPlan(pot, now);
+        else pot.plannedMonth = now;
+      }
+
+      if (dom.goalDefaultToggle.checked) setDefaultPot(pot);
+      else pot.isDefault = false;
+      ensureDefaultPot();
+
+      triggerHaptic(15);
+      dom.savingsGoalModal.classList.add('hidden');
+      refreshSavings();
+      showToast(existing ? 'Pot updated' : 'Pot created', name, 'check', { label: 'Undo', onClick: undo });
+    }
+
+    dom.openAddGoalBtn.addEventListener('click', () => openPotModal());
+    dom.emptyAddGoalBtn.addEventListener('click', () => openPotModal());
+    dom.saveSavingsGoalBtn.addEventListener('click', savePot);
+
+    // Pot cards
+    dom.savingsGoalsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const pot = state.savingsGoals.find(g => g.id === btn.getAttribute('data-goal-id'));
+      if (!pot) return;
+      const action = btn.getAttribute('data-action');
+      if (action === 'contribute') openContributeModal(pot);
+      else if (action === 'edit') openPotModal(pot);
+      else if (action === 'delete') {
+        triggerHaptic(20);
+        const undo = snapshotSavings();
+        state.savingsGoals = state.savingsGoals.filter(p => p !== pot);
+        ensureDefaultPot();
+        refreshSavings();
+        showToast('Pot deleted', `${pot.name} is no longer tracked`, 'trash', { label: 'Undo', onClick: undo });
+      }
+    });
+
+    // "I moved it"
+    dom.savingsMoveList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-move-account]');
+      if (!btn) return;
+      triggerHaptic(15);
+      const undo = snapshotSavings();
+      const account = btn.getAttribute('data-move-account');
+      state.savingsGoals
+        .filter(p => (p.account || DEFAULT_POT_ACCOUNT) === account)
+        .forEach(p => { p.movedAmount = p.savedAmount; });
+      refreshSavings();
+      showToast('Marked as moved', `${account} is up to date`, 'check', { label: 'Undo', onClick: undo });
+    });
+
+    // Add or take out
+    const ENTRY_LABELS = { plan: 'Monthly amount', add: 'Added', out: 'Taken out', leftover: 'Leftover' };
+
+    function openContributeModal(pot) {
+      triggerHaptic(15);
+      state.contributingGoalId = pot.id;
+      const left = roundCents(getMonthBudgetModel().remaining);
+      dom.contributeGoalName.textContent = pot.name;
+      dom.contributeCurrentSaved.textContent = formatMoney(pot.savedAmount);
+      dom.contributeHint.textContent = `You have ${formatMoney(left)} left to spend this month. Adding lowers it, taking out raises it.`;
+      dom.contributeAmountInput.value = '';
+      dom.contributeSurplusChip.textContent = `All ${formatMoney(left)}`;
+      dom.contributeSurplusChip.setAttribute('data-set', left);
+      dom.contributeSurplusChip.classList.toggle('hidden', left <= 0);
+
+      const recent = pot.entries.slice(-5).reverse();
+      dom.potEntriesList.innerHTML = recent.map(en => `
+        <div class="pot-entry">
+          <span>${ENTRY_LABELS[en.kind] || 'Change'}, ${formatDateFriendly(en.date)}</span>
+          <span>${en.amount < 0 ? '-' : '+'}${formatMoney(en.amount)}</span>
+        </div>`).join('');
+      dom.potEntriesGroup.classList.toggle('hidden', recent.length === 0);
 
       dom.goalContributeModal.classList.remove('hidden');
       dom.contributeAmountInput.focus();
     }
 
-    if (dom.closeContributeModalBtn) {
-      dom.closeContributeModalBtn.addEventListener('click', () => {
-        triggerHaptic(10);
-        dom.goalContributeModal.classList.add('hidden');
+    dom.goalContributeModal.querySelectorAll('.contribute-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        triggerHaptic(12);
+        const current = parseFloat(dom.contributeAmountInput.value) || 0;
+        const value = chip.hasAttribute('data-set')
+          ? parseFloat(chip.getAttribute('data-set'))
+          : current + parseFloat(chip.getAttribute('data-add'));
+        dom.contributeAmountInput.value = value.toFixed(2);
       });
-    }
+    });
 
-    // Contribute Chips
-    if (dom.goalContributeModal) {
-      dom.goalContributeModal.querySelectorAll('.contribute-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          triggerHaptic(12);
-          const addVal = parseFloat(chip.getAttribute('data-add')) || 0;
-          const currentVal = parseFloat(dom.contributeAmountInput.value) || 0;
-          dom.contributeAmountInput.value = (currentVal + addVal).toFixed(2);
-        });
-      });
-    }
-
-    // Submit / Subtract Progress
-    function handleProgressDelta(isAdd) {
-      const goal = (state.savingsGoals || []).find(g => g.id === state.contributingGoalId);
-      if (!goal) return;
-
-      const amt = parseFloat(dom.contributeAmountInput.value);
-      if (isNaN(amt) || amt <= 0) {
+    function changePotBalance(isAdd) {
+      const pot = state.savingsGoals.find(g => g.id === state.contributingGoalId);
+      if (!pot) return;
+      const amount = num(dom.contributeAmountInput);
+      if (amount <= 0 || (!isAdd && amount > pot.savedAmount)) {
         triggerHaptic(20);
-        showToast('Invalid Amount', 'Please enter a valid contribution amount', 'info');
+        showToast('Check the amount', amount <= 0 ? 'Enter an amount above 0' : `This pot has ${formatMoney(pot.savedAmount)}`, 'info');
         dom.contributeAmountInput.focus();
         return;
       }
-
       triggerHaptic(15);
-      const currentSaved = goal.savedAmount || 0;
-      if (isAdd) {
-        goal.savedAmount = parseFloat((currentSaved + amt).toFixed(2));
-      } else {
-        goal.savedAmount = Math.max(0, parseFloat((currentSaved - amt).toFixed(2)));
-      }
-
-      goal.completed = goal.targetAmount > 0 && goal.savedAmount >= goal.targetAmount;
-      saveSavingsGoals();
+      const undo = snapshotSavings();
+      addPotEntry(pot, isAdd ? amount : -amount, isAdd ? 'add' : 'out');
       dom.goalContributeModal.classList.add('hidden');
-      renderSavingsGoals();
-      renderGlanceBar();
-      renderAnalytics();
-
-      const sym = state.settings.currency;
-      if (isAdd) {
-        if (goal.completed) {
-          showToast('Goal Achieved! 🎉', `Reached target for ${goal.name}!`, 'star');
-        } else {
-          showToast('Saved to Goal', `Added ${sym}${amt.toFixed(2)} to ${goal.name}`, 'check');
-        }
-      } else {
-        showToast('Goal Adjusted', `Subtracted ${sym}${amt.toFixed(2)} from ${goal.name}`, 'tag');
-      }
+      refreshSavings();
+      showToast(isAdd ? 'Added to pot' : 'Taken out', `${formatMoney(amount)} ${isAdd ? 'to' : 'from'} ${pot.name}`, 'check', { label: 'Undo', onClick: undo });
     }
 
-    if (dom.submitGoalProgressBtn) {
-      dom.submitGoalProgressBtn.addEventListener('click', () => handleProgressDelta(true));
-    }
-    if (dom.subtractGoalProgressBtn) {
-      dom.subtractGoalProgressBtn.addEventListener('click', () => handleProgressDelta(false));
-    }
+    dom.submitGoalProgressBtn.addEventListener('click', () => changePotBalance(true));
+    dom.subtractGoalProgressBtn.addEventListener('click', () => changePotBalance(false));
 
-    // Overspend Banner Actions
-    if (dom.rollOverspendGoalBtn) {
-      dom.rollOverspendGoalBtn.addEventListener('click', () => {
-        createOverspendRecoveryGoal(
-          state.pendingOverspendMonth,
-          state.pendingOverspendMonthName,
-          state.pendingOverspendAmount,
-          state.pendingTargetMonth,
-          state.pendingTargetMonthName,
-          false
-        );
-      });
-    }
+    // Month close and carry-over
+    dom.monthCloseCard.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-close-action]');
+      if (btn) handleMonthCloseAction(btn.getAttribute('data-close-action'));
+    });
+    dom.budgetWaterfall.addEventListener('click', (e) => {
+      if (e.target.closest('[data-remove-carry]')) dismissCarryover();
+    });
 
-    if (dom.dismissOverspendBannerBtn) {
-      dom.dismissOverspendBannerBtn.addEventListener('click', () => {
-        triggerHaptic(12);
-        if (state.pendingOverspendMonth) {
-          if (!Array.isArray(state.dismissedOverspends)) {
-            state.dismissedOverspends = [];
-          }
-          state.dismissedOverspends.push(state.pendingOverspendMonth);
-          saveDismissedOverspends();
-        }
-        dom.overspendRecoveryBanner.classList.add('hidden');
-        showToast('Alert Dismissed', 'Overspend recovery dismissed for this month', 'info');
-      });
-    }
+    // Reminder on the Speed Add screen
+    dom.savingsNotice.addEventListener('click', () => {
+      triggerHaptic(12);
+      state.analyticsTimeframe = 'month';
+      state.analyticsMonthKey = currentMonthKey();
+      switchView('view-analytics');
+      const target = dom.monthCloseCard.classList.contains('hidden') ? dom.savingsGoalsCard : dom.monthCloseCard;
+      target.scrollIntoView({ block: 'start' });
+    });
 
-    // Backdrop click dismiss for modals
+    dom.closeSavingsGoalModalBtn.addEventListener('click', () => dom.savingsGoalModal.classList.add('hidden'));
+    dom.closeContributeModalBtn.addEventListener('click', () => dom.goalContributeModal.classList.add('hidden'));
     [dom.savingsGoalModal, dom.goalContributeModal].forEach(modal => {
-      if (!modal) return;
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-          modal.classList.add('hidden');
-        }
+        if (e.target === modal) modal.classList.add('hidden');
       });
     });
   }
@@ -4207,7 +4238,9 @@
       categories: state.categories,
       recurringRules: state.recurringRules,
       transactions: state.transactions,
-      savingsGoals: state.savingsGoals || []
+      savingsGoals: state.savingsGoals || [],
+      dismissedOverspends: state.dismissedOverspends,
+      monthClose: state.monthClose
     };
 
     const jsonString = JSON.stringify(backupData, null, 2);
@@ -4241,8 +4274,15 @@
           state.recurringRules = imported.recurringRules;
           saveRecurringRules();
         }
+        if (Array.isArray(imported.dismissedOverspends)) {
+          state.dismissedOverspends = imported.dismissedOverspends;
+        }
+        if (imported.monthClose) loadMonthClose(imported.monthClose);
         if (Array.isArray(imported.savingsGoals)) {
           state.savingsGoals = imported.savingsGoals;
+          migrateSavingsGoals();
+          ensureMonthlyPlans();
+          saveDismissedOverspends();
           saveSavingsGoals();
         }
         if (Array.isArray(imported.categories)) {
@@ -4335,6 +4375,8 @@
 
   function switchView(viewId) {
     state.activeView = viewId;
+    ensureMonthlyPlans();
+    updateTopMonthHeader();
 
     dom.dockTabs.forEach(tab => {
       if (tab.getAttribute('data-target') === viewId) {
@@ -4604,6 +4646,7 @@
   function init() {
     cacheDomElements();
     loadData();
+    ensureMonthlyPlans();
 
     dom.expenseDateInput.value = localDateStr();
 
@@ -4645,6 +4688,6 @@
     init();
   }
 
-  window.__budgie = { state, dom, renderAnalytics, checkMonthOverspends, getMonthSpendMetrics, getMonthBudgetModel, createOverspendRecoveryGoal };
+  window.__budgie = { state, dom, renderAnalytics, getMonthSpendMetrics, getMonthBudgetModel };
 
 })();

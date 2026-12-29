@@ -15,6 +15,7 @@ Pull out your phone, tap the amount, tap a category, and you are done in 2 secon
 - **Android Haptics:** Subtle tactile vibration on taps for a native app feel.
 - **Installable Android PWA:** Add to your Android home screen from Chrome to run full-screen without an address bar. Works 100% offline via Service Worker.
 - **Real-time Budgeting & Insights:** Visual donut breakdown, monthly safe daily spending pace, and categorized spending bars.
+- **Savings Pots:** Set money aside each month, see what still needs moving to your real accounts, and send leftovers to a pot.
 - **Google Sheets Auto-Sync (Optional):** Local-first offline queue that automatically pushes every expense to your personal Google Sheet in the background.
 - **Private & Portable:** Export to CSV (Excel/Sheets) or JSON backup at any time with 1 tap.
 
