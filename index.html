@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css?v=19">
+  <link rel="stylesheet" href="index.css?v=20">
 </head>
 <body>
   <div id="app" class="app-container">
@@ -42,7 +42,7 @@
       </div>
       <div class="header-actions">
         <button type="button" id="installPwaBtn" class="icon-btn hidden" aria-label="Install app"><span data-i="download"></span></button>
-        <button type="button" id="syncStatusBadge" class="sync-badge" title="Google Sheets sync"><span class="status-dot"></span><span id="syncStatusText">Local</span></button>
+        <button type="button" id="syncStatusBadge" class="sync-badge" title="Google Sheets sync"><span class="status-dot"></span><span id="syncStatusText">Saved</span></button>
         <button type="button" id="settingsBtn" class="icon-btn" aria-label="Settings"><span data-i="settings"></span></button>
       </div>
     </header>
@@ -57,7 +57,7 @@
               <span class="hero-label" id="glanceLabel">Left to spend</span>
               <span class="hero-amount" id="glanceRemaining">$0.00</span>
             </div>
-            <button type="button" class="hero-btn" data-open-budgets><span id="glanceHeld">Held back</span><span data-i="right"></span></button>
+            <button type="button" class="hero-btn" data-open-budgets><span id="glanceHeld">Still to pay</span><span data-i="right"></span></button>
           </div>
           <div class="hero-track"><div class="hero-fill" id="glanceFill"></div></div>
           <span class="hero-sub" id="glanceDailyAmount"></span>
@@ -162,7 +162,7 @@
         <div class="stats">
           <div><span>Spent</span><strong id="historyTotalSpent"></strong></div>
           <div><span>Income</span><strong id="historyTotalIncome"></strong></div>
-          <div><span>Net</span><strong id="historyTotalNet"></strong></div>
+          <div><span>Difference</span><strong id="historyTotalNet"></strong></div>
         </div>
         <div class="search">
           <span data-i="search"></span>
@@ -206,7 +206,7 @@
         <div class="stats" id="savingsSummaryGrid">
           <div><span>Set aside</span><strong id="savingsSavedTotal"></strong></div>
           <div><span>This month</span><strong id="savingsThisMonth"></strong></div>
-          <div><span>Still to move</span><strong id="savingsToMoveTotal"></strong></div>
+          <div><span>To move</span><strong id="savingsToMoveTotal"></strong></div>
         </div>
         <div id="savingsMoveList"></div>
         <div id="savingsGoalsList"></div>
@@ -240,20 +240,32 @@
           <span class="hero-sub" id="analyticsHeroSub"></span>
         </div>
 
-        <div class="stats">
+        <div class="stats js-actual-only">
           <div><span id="analyticsIncomeLabel">Income</span><strong id="analyticsTotalIncome"></strong><small id="analyticsIncomeHint"></small></div>
           <div><span>Spent</span><strong id="analyticsTotalExpense"></strong></div>
-          <div><span>Net so far</span><strong id="analyticsNetBalance"></strong></div>
+          <div><span>Difference</span><strong id="analyticsNetBalance"></strong></div>
         </div>
 
         <details class="fold js-month-only" open>
           <summary>How that's worked out</summary>
           <div class="fold-body">
             <div id="budgetWaterfall"></div>
-            <button type="button" class="btn soft js-current-only" data-open-budgets>Change what's held back</button>
+            <button type="button" class="btn soft js-current-only" data-open-budgets>Edit budgets</button>
           </div>
         </details>
 
+        <div class="stack js-future-only">
+          <p class="field-hint" id="forecastNote"></p>
+          <h2 class="section-title">What's planned</h2>
+          <div class="card list" id="forecastItems"></div>
+        </div>
+
+        <div class="stack js-current-only">
+          <h2 class="section-title">Coming months</h2>
+          <div class="card list" id="comingMonthsList"></div>
+        </div>
+
+        <div class="stack js-actual-only">
         <div class="title-row">
           <h2 class="section-title">Where it went</h2>
           <button type="button" class="link js-month-only" data-open-budgets>Edit budgets</button>
@@ -262,6 +274,7 @@
 
         <h2 class="section-title">How you paid</h2>
         <div class="card list" id="methodBreakdownRow"></div>
+        </div>
       </section>
 
       <!-- SETTINGS -->
@@ -290,9 +303,9 @@
             </div>
           </div>
           <p class="field-hint" id="paycheckIncomeHint"></p>
-          <button type="button" class="btn soft full" data-open-budgets>Category budgets and what's held back</button>
+          <button type="button" class="btn soft full" data-open-budgets>Edit category budgets</button>
           <label class="toggle-row">
-            <span><strong>Carry overspending forward</strong><small>Takes it off next month's left to spend</small></span>
+            <span><strong>Take overspending off next month</strong><small>If you go over, next month starts with less to spend</small></span>
             <input type="checkbox" class="switch" id="autoRollOverspendToggle">
           </label>
         </div>
@@ -394,15 +407,15 @@
     <div id="budgetsModal" class="modal-backdrop hidden">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="budgetsTitle">
         <div class="modal-header">
-          <h2 id="budgetsTitle">Budgets and held back</h2>
+          <h2 id="budgetsTitle">Budgets</h2>
           <button type="button" class="icon-btn" data-close-modal aria-label="Close"><span data-i="close"></span></button>
         </div>
         <div class="budget-live"><span>Left to spend</span><strong id="budgetsLeft"></strong></div>
         <div class="modal-body">
-          <p>Turn on <strong>Hold back</strong> for costs you know are coming, like gas. The whole budget leaves "Left to spend" now, so paying later doesn't change it.</p>
+          <p>Turn on <strong>Always set aside</strong> for costs you have every month, like gas. The full budget comes out of "Left to spend" on the 1st, so paying later doesn't lower it again.</p>
           <div id="categoryLimitsEditorList"></div>
           <button type="button" id="openAddCategoryFromSettingsBtn" class="btn soft full"><span data-i="plus"></span>New category</button>
-          <h3 class="section-title">Also held back</h3>
+          <h3 class="section-title">Also taken out of left to spend</h3>
           <button type="button" class="link-row" data-goto="view-recurring"><span>Bills still to come</span><strong id="budgetsBills"></strong><span data-i="right"></span></button>
           <button type="button" class="link-row" data-goto="view-savings"><span>Set aside in pots this month</span><strong id="budgetsPots"></strong><span data-i="right"></span></button>
         </div>
@@ -442,7 +455,7 @@
         <div class="modal-body">
           <input type="hidden" id="editingRecurId">
           <div class="quick-actions hidden" id="recurQuickActions">
-            <button type="button" data-rule-action="post"><span data-i="check"></span>Log now</button>
+            <button type="button" data-rule-action="post"><span data-i="check"></span>Add now</button>
             <button type="button" data-rule-action="skip"><span data-i="skip"></span>Skip next</button>
             <button type="button" data-rule-action="toggle"><span data-i="pause"></span><span id="recurToggleLabel">Pause</span></button>
             <button type="button" data-rule-action="delete"><span data-i="trash"></span>Delete</button>
@@ -486,7 +499,7 @@
             <select id="newRecurCategory"></select>
           </div>
           <label class="toggle-row">
-            <span><strong>Log it automatically</strong><small>Adds the transaction on the day it's due</small></span>
+            <span><strong>Add it automatically</strong><small>Goes into History on the day it's due</small></span>
             <input type="checkbox" class="switch" id="newRecurAutoPost">
           </label>
         </div>
@@ -607,7 +620,7 @@
             <input type="checkbox" class="switch" id="goalStartNowToggle">
           </label>
           <label class="toggle-row">
-            <span><strong>Send leftovers here</strong><small>Suggested when a month ends with money left</small></span>
+            <span><strong>Put unspent money here</strong><small>Suggested when a month ends with money left</small></span>
             <input type="checkbox" class="switch" id="goalDefaultToggle">
           </label>
           <details class="fold">
@@ -658,6 +671,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>

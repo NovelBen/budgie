@@ -153,9 +153,95 @@
     return state.analyticsMonthKey || currentMonthKey();
   }
 
+  // ============================================================================
+  // LOOKING AHEAD
+  // ============================================================================
+  const FORECAST_MONTHS = 12;
+
+  // Average everyday spending over the last three finished months, not counting pot money
+  function getUsualSpending() {
+    const amounts = [];
+    for (let i = 1; i <= 3; i++) {
+      const m = getMonthBudgetModel(monthKeyToDate(shiftMonthKey(currentMonthKey(), -i)));
+      if (m.spent > 0) amounts.push(m.funSpent - m.funFromPots);
+    }
+    return amounts.length > 0 ? roundCents(amounts.reduce((s, a) => s + a, 0) / amounts.length) : null;
+  }
+
+  // Runs each coming month in order, so pots fill up and shortfalls carry over
+  function getForecast() {
+    const now = currentMonthKey();
+    const rollsOver = state.settings.autoRollOverspend !== false;
+    const balances = new Map(state.savingsGoals.map(p => [p, p.savedAmount || 0]));
+    const usualSpending = getUsualSpending();
+    let carryover = rollsOver && !state.dismissedOverspends.includes(now) ? getMonthOverspend(now) : 0;
+
+    return Array.from({ length: FORECAST_MONTHS }, (_, i) => {
+      const monthKey = shiftMonthKey(now, i + 1);
+      const date = monthKeyToDate(monthKey);
+      const pots = state.savingsGoals.map(pot => {
+        const amount = getPotPlanAmount(pot, monthKey, balances.get(pot));
+        balances.set(pot, roundCents(balances.get(pot) + amount));
+        return { name: pot.name, amount };
+      }).filter(p => p.amount > 0);
+      const model = getMonthBudgetModel(date, {
+        useExpectedFloor: true,
+        carryover,
+        savingsReserved: roundCents(getSavingsReservedForMonth(monthKey) + pots.reduce((s, p) => s + p.amount, 0))
+      });
+      carryover = rollsOver && model.availableRaw < -0.004 ? roundCents(-model.availableRaw) : 0;
+      return {
+        ...model,
+        isFuture: true,
+        pots,
+        usualSpending,
+        scheduled: getUncommittedRecurringForMonth(date.getFullYear(), date.getMonth()).items.filter(item => !item.posted)
+      };
+    });
+  }
+
+  function describeForecastIncome(metrics) {
+    const known = metrics.scheduledIncome + metrics.receivedIncome;
+    if (metrics.projectedIncome <= 0) return 'Add your paycheck in Recurring to see what you can spend.';
+    if (known <= 0) return `Uses your expected income from Settings. Add your paycheck in Recurring for a closer estimate.`;
+    if (metrics.projectedIncome - known > 0.004) {
+      return `Your scheduled paychecks add up to ${formatMoney(known)}, so this uses the higher expected income from Settings.`;
+    }
+    return 'Based on your scheduled paychecks, bills, pots and budgets as they are today.';
+  }
+
+  function renderComingMonths(forecast) {
+    dom.comingMonthsList.innerHTML = forecast.slice(0, 6).map(m => {
+      const over = m.availableRaw < -0.004;
+      return `
+        <button type="button" class="row" data-forecast-month="${m.monthKey}">
+          <span class="row-text">
+            <strong>${formatMonthLabel(m.monthKey)}</strong>
+            <small>${formatMoney(m.projectedIncome)} in, ${formatMoney(m.projectedIncome - m.availableRaw)} planned</small>
+          </span>
+          <span class="row-end"><strong class="${over ? 'neg' : ''}">${formatMoney(m.availableRaw)}</strong><small>${over ? 'short' : 'to spend'}</small></span>
+        </button>`;
+    }).join('');
+  }
+
+  function renderForecastDetails(metrics) {
+    dom.forecastNote.textContent = describeForecastIncome(metrics);
+    const line = (title, detail, amount, isIncome) => `
+      <div class="row plain">
+        <span class="row-text"><strong>${escapeHtml(title)}</strong></span>
+        <small>${detail}</small>
+        <span class="row-end"><strong class="${isIncome ? 'pos' : ''}">${isIncome ? '+' : ''}${formatMoney(amount)}</strong></span>
+      </div>`;
+    const rows = [
+      ...metrics.scheduled.map(i => line(i.title, formatDateFriendly(i.date), i.amount, i.type === 'income')),
+      ...metrics.pots.map(p => line(p.name, 'Pot', p.amount, false))
+    ];
+    dom.forecastItems.innerHTML = rows.join('') || '<p class="empty">Nothing scheduled this month.</p>';
+  }
+
   function getAnalyticsMonthBounds() {
     const now = new Date();
-    const newest = new Date(now.getFullYear(), now.getMonth(), 1);
+    const newest = new Date(now.getFullYear(), now.getMonth() + FORECAST_MONTHS, 1);
     let oldest = new Date(now.getFullYear(), now.getMonth() - 24, 1);
     (state.transactions || []).forEach(tx => {
       const d = parseLocalDate(tx.date || tx.createdAt);
@@ -791,7 +877,7 @@
     const fromPot = paidPot ? setPotPayment(newTx, paidPot.id) : 0;
     dom.payFromSelect.value = '';
 
-    const actionText = isIncome ? 'Income Logged' : 'Expense Logged';
+    const actionText = isIncome ? 'Income saved' : 'Expense saved';
     const prefix = isIncome ? '+' : '-';
     showToast(
       actionText, 
@@ -947,9 +1033,9 @@
       state.currentAmountStr = amount.toFixed(2);
       updateAmountDisplay();
       dom.expenseNoteInput.value = text;
-      showToast('Voice Detected', `Heard: "${text}"`, 'mic');
+      showToast('Got it', `Heard: "${text}"`, 'mic');
     } else {
-      showToast('Voice Entry', `Heard: "${text}" (Amount not recognized)`, 'info');
+      showToast('No amount heard', `Heard: "${text}"`, 'info');
     }
   }
 
@@ -1132,7 +1218,7 @@
           renderAnalytics();
           renderHistoryFeed();
           renderCategoryLimitsEditor();
-          showToast('Preferences Synced', 'Budget & income loaded from Google Sheet', 'cloud');
+          showToast('Settings updated', 'Loaded from your Google Sheet', 'cloud');
         }
       }
     } catch (err) {
@@ -1259,7 +1345,7 @@
       }
 
       updateSyncStatusBadge('online');
-      showToast('Google Sheets Synced', 'Changes updated to your sheet', 'cloud');
+      showToast('Sheet updated', 'Your changes are in Google Sheets', 'cloud');
 
     } catch (err) {
       console.warn('Budgie: Google Sheets sync deferred:', err);
@@ -1280,7 +1366,7 @@
     } else if (status === 'syncing') {
       dom.syncStatusText.textContent = 'Syncing...';
     } else {
-      dom.syncStatusText.textContent = 'Local';
+      dom.syncStatusText.textContent = 'Saved';
     }
   }
 
@@ -1399,6 +1485,7 @@
     let totalMonthSpent = 0;
     let receivedIncome = 0;
     let funSpent = 0;
+    let funFromPots = 0;
     let reservedSpent = 0;
     const categoryTotals = {};
     const categoryTotalsById = {};
@@ -1434,6 +1521,7 @@
         reservedSpentById[catId] = (reservedSpentById[catId] || 0) + tx.amount;
       } else {
         funSpent += tx.amount;
+        funFromPots += potPaid[tx.id] || 0;
       }
     });
 
@@ -1445,8 +1533,8 @@
       ? Math.max(receivedIncome + scheduledIncome, expectedIncome)
       : (receivedIncome + scheduledIncome);
 
-    const savingsReserved = getSavingsReservedForMonth(monthKey);
-    const carryover = getCarryover(monthKey);
+    const savingsReserved = opts.savingsReserved ?? getSavingsReservedForMonth(monthKey);
+    const carryover = opts.carryover ?? getCarryover(monthKey);
     const isPastMonth = monthKey < currentMonthKey();
 
     const reservedBreakdown = [];
@@ -1494,6 +1582,7 @@
     return {
       spent: totalMonthSpent,
       funSpent,
+      funFromPots,
       reservedSpent,
       income: projectedIncome,
       receivedIncome,
@@ -1607,7 +1696,7 @@
     const metrics = getMonthBudgetModel();
     paintHero(dom.budgetGlanceCard, dom.glanceRemaining, dom.glanceLabel, dom.glanceFill, metrics, 'Left to spend');
     dom.glanceDailyAmount.textContent = describeDaily(metrics);
-    dom.glanceHeld.textContent = `${formatMoney(metrics.billsReserved)} held back`;
+    dom.glanceHeld.textContent = `${formatMoney(metrics.billsReserved)} to pay`;
     renderBudgetSheetTotals(metrics);
 
     const pay = metrics.paycheckEquivalent;
@@ -1738,7 +1827,7 @@
       dom.transactionsFeed.innerHTML = '';
       if (state.transactions.length === 0) {
         dom.historyEmptyTitle.textContent = 'No transactions yet';
-        dom.historyEmptyDesc.textContent = 'Tap Add to log your first one.';
+        dom.historyEmptyDesc.textContent = 'Tap Add to enter your first one.';
       } else if (query || filterCat !== 'all') {
         dom.historyEmptyTitle.textContent = 'No matches';
         dom.historyEmptyDesc.textContent = query
@@ -1916,6 +2005,7 @@
 
     view.classList.toggle('insights-all-time', metrics.isAllTime);
     view.classList.toggle('not-current-month', !metrics.isCurrentMonth);
+    view.classList.toggle('future-month', !!metrics.isFuture);
     dom.analyticsPeriodLabelBtn.textContent = metrics.isAllTime ? 'All months' : formatMonthLabel(monthKey);
     dom.analyticsAllTimeBtn.classList.toggle('active', metrics.isAllTime);
     dom.analyticsAllTimeBtn.setAttribute('aria-pressed', String(metrics.isAllTime));
@@ -1942,6 +2032,15 @@
         jumpAnalyticsToCurrentMonth();
       });
     }
+    dom.comingMonthsList.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-forecast-month]');
+      if (!row) return;
+      triggerHaptic(12);
+      state.analyticsTimeframe = 'month';
+      state.analyticsMonthKey = row.dataset.forecastMonth;
+      renderAnalytics();
+      dom['view-analytics'].scrollIntoView();
+    });
     dom.categoryBarsList.addEventListener('click', (e) => {
       const row = e.target.closest('[data-cat-name]');
       if (row) showCategoryInHistory(row.dataset.catName);
@@ -1962,18 +2061,28 @@
   function renderAnalytics() {
     if (!state.analyticsMonthKey) state.analyticsMonthKey = currentMonthKey();
     const isAllTime = state.analyticsTimeframe === 'all';
+    const monthKey = getSelectedAnalyticsMonthKey();
+    const forecast = getForecast();
     const metrics = isAllTime
       ? getAllTimeBudgetModel()
-      : getMonthBudgetModel(monthKeyToDate(getSelectedAnalyticsMonthKey()));
+      : forecast.find(m => m.monthKey === monthKey) || getMonthBudgetModel(monthKeyToDate(monthKey));
+    renderComingMonths(forecast);
 
     updateInsightsPeriodChrome(metrics);
 
     if (!isAllTime) {
       paintHero(dom.analyticsHero, dom.analyticsRemaining, dom.analyticsHeroLabel, dom.analyticsBudgetBar, metrics,
-        metrics.isCurrentMonth ? 'Left to spend' : 'Left over');
-      dom.analyticsHeroSub.textContent = metrics.isCurrentMonth
+        metrics.isFuture ? 'Left after bills and pots' : metrics.isCurrentMonth ? 'Left to spend' : 'Left over');
+      if (metrics.isFuture) {
+        const short = metrics.availableRaw < -0.004;
+        if (short) dom.analyticsHeroLabel.textContent = 'Short by';
+        dom.analyticsHeroSub.textContent = short
+          ? 'Bills, pots and budgets add up to more than your income'
+          : `About ${formatMoney(metrics.remaining / metrics.daysInMonth)} a day`;
+        renderForecastDetails(metrics);
+      } else dom.analyticsHeroSub.textContent = metrics.isCurrentMonth
         ? describeDaily(metrics)
-        : `You spent ${formatMoney(metrics.dailySafeSpend)} a day, not counting held-back costs`;
+        : `You spent ${formatMoney(metrics.dailySafeSpend)} a day, not counting bills and set-aside budgets`;
     }
 
     dom.analyticsTotalIncome.textContent = formatMoney(metrics.projectedIncome);
@@ -2007,20 +2116,25 @@
       rows.push({ label: 'Taken from pots', value: -metrics.savingsReserved, tone: 'income' });
     }
     if (metrics.unpostedRecurringExpenses > 0.004) {
-      rows.push({ label: 'Bills still to come', value: -metrics.unpostedRecurringExpenses, tone: 'hold' });
+      rows.push({ label: metrics.isFuture ? 'Bills and subscriptions' : 'Bills still to come', value: -metrics.unpostedRecurringExpenses, tone: 'hold' });
     }
     (metrics.reservedBreakdown || []).forEach(item => {
       if (item.leftover > 0.004) {
-        rows.push({ label: `${item.name}, still held back`, value: -item.leftover, tone: 'hold' });
+        rows.push({ label: metrics.isFuture ? `${item.name} budget` : `${item.name}, still to pay`, value: -item.leftover, tone: 'hold' });
       }
     });
     if (metrics.reservedSpent > 0.004) {
-      rows.push({ label: 'Planned costs paid', value: -metrics.reservedSpent, tone: 'hold' });
+      rows.push({ label: 'Bills and set-aside costs paid', value: -metrics.reservedSpent, tone: 'hold' });
     }
     if (metrics.funSpent > 0.004) {
       rows.push({ label: 'Everyday spending', value: -metrics.funSpent, tone: 'spend' });
     }
-    rows.push({ label: 'Left to spend', value: metrics.availableRaw, tone: 'left' });
+    rows.push({ label: metrics.isFuture ? 'Left after bills and pots' : 'Left to spend', value: metrics.availableRaw, tone: 'left' });
+    if (metrics.isFuture && metrics.usualSpending !== null) {
+      const likely = metrics.availableRaw - metrics.usualSpending;
+      rows.push({ label: 'Your usual everyday spending', value: -metrics.usualSpending, tone: 'spend' });
+      rows.push({ label: likely < 0 ? 'Likely to go over by' : 'Likely left at month end', value: Math.abs(likely), tone: 'left' });
+    }
 
     dom.budgetWaterfall.innerHTML = rows.map(row => `
       <div class="calc-row ${row.tone}">
@@ -2073,7 +2187,7 @@
       ? '<p class="empty">No spending yet.</p>'
       : entries.map(([method, amount]) => `
         <div class="row plain">
-          <span class="row-text">${method === 'Auto' ? 'Logged automatically' : escapeHtml(method)}</span>
+          <span class="row-text">${method === 'Auto' ? 'Added automatically' : escapeHtml(method)}</span>
           <span class="row-end"><strong>${formatMoney(amount)}</strong></span>
         </div>`).join('');
   }
@@ -2457,7 +2571,7 @@
     } else if (action === 'skip') {
       state.monthClose.leftoverDone.push(prev);
       refreshSavings();
-      showToast('Skipped', `${formatMonthName(prev)}'s leftover wasn't put in a pot`, 'info', undoAction);
+      showToast('Skipped', `${formatMonthName(prev)}'s unspent money wasn't put in a pot`, 'info', undoAction);
     } else if (action === 'sweep') {
       const leftover = getPendingLeftover();
       if (!leftover) return;
@@ -2941,7 +3055,7 @@
     });
 
     // Add or take out
-    const ENTRY_LABELS = { plan: 'Monthly amount', add: 'Added', out: 'Taken out', leftover: 'Leftover', spend: 'Paid' };
+    const ENTRY_LABELS = { plan: 'Monthly amount', add: 'Added', out: 'Taken out', leftover: 'Unspent money', spend: 'Paid' };
 
     function describePotEntry(entry) {
       const tx = entry.kind === 'spend' && state.transactions.find(t => t.id === entry.txId);
@@ -3027,7 +3141,7 @@
   function describeBudget(cat, metrics) {
     const spent = metrics.categoryTotalsById[cat.id] || metrics.categoryTotals[cat.name] || 0;
     const held = metrics.reservedBreakdown.find(r => r.id === cat.id);
-    if (held) return `${formatMoney(spent)} spent, ${formatMoney(held.leftover)} still held`;
+    if (held) return `${formatMoney(spent)} spent, ${formatMoney(held.leftover)} still set aside`;
     return `${formatMoney(spent)} spent this month`;
   }
 
@@ -3052,8 +3166,8 @@
             <input type="number" data-budget-for="${escapeHtml(cat.id)}" value="${cat.budgetLimit || 0}" min="0" step="0.01" inputmode="decimal" aria-label="${escapeHtml(cat.name)} monthly budget">
           </label>
         </div>
-        <label class="toggle-row"><span>Hold back</span>
-          <input type="checkbox" class="switch" data-hold-for="${escapeHtml(cat.id)}" ${isCategoryReserved(cat) ? 'checked' : ''} aria-label="Hold back ${escapeHtml(cat.name)}">
+        <label class="toggle-row"><span>Always set aside</span>
+          <input type="checkbox" class="switch" data-hold-for="${escapeHtml(cat.id)}" ${isCategoryReserved(cat) ? 'checked' : ''} aria-label="Always set aside ${escapeHtml(cat.name)}">
         </label>
       </div>
     `).join('');
@@ -3154,7 +3268,7 @@
     }
 
     if (showNotification) {
-      showToast('Settings Saved', 'Preferences saved locally & syncing to sheet', 'settings');
+      showToast('Settings saved', 'Your sheet will update too', 'settings');
     }
   }
 
@@ -3485,7 +3599,7 @@
       renderAnalytics();
       renderRecurringList();
       renderRecurringSummary();
-      showToast('Recurring Logged', `${postedCount} scheduled bill(s) recorded`, 'bills');
+      showToast('Recurring items added', `${postedCount} added to History`, 'bills');
     }
 
     return postedCount;
@@ -3508,7 +3622,7 @@
       dom.recurringList.innerHTML = `
         <div class="empty">
           <h2>Nothing recurring yet</h2>
-          <p>Add your rent, subscriptions and paycheck. Budgie logs them for you and keeps the money out of what's left to spend.</p>
+          <p>Add your rent, subscriptions and paycheck. Budgie adds them to History for you and keeps the money out of what's left to spend.</p>
         </div>`;
       return;
     }
@@ -3603,7 +3717,7 @@
     renderRecurringList();
     renderRecurringSummary();
 
-    showToast('Bill Logged', `Recorded ${rule.title} (${state.settings.currency}${rule.amount.toFixed(2)})`, 'bills');
+    showToast('Added to History', `${rule.title} (${state.settings.currency}${rule.amount.toFixed(2)})`, 'bills');
   }
 
   function refreshAfterRecurringChange() {
@@ -3828,7 +3942,7 @@
   function exportToCsv() {
     triggerHaptic(15);
     if (state.transactions.length === 0) {
-      showToast('Export CSV', 'No transactions to export yet', 'info');
+      showToast('Nothing to export', 'Add a transaction first', 'info');
       return;
     }
 
@@ -3857,7 +3971,7 @@
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showToast('Export Complete', 'Downloaded CSV file', 'download');
+    showToast('Export Complete', 'Spreadsheet downloaded', 'download');
   }
 
   function exportToJson() {
@@ -3886,7 +4000,7 @@
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showToast('Export Complete', 'Downloaded JSON backup', 'download');
+    showToast('Export Complete', 'Backup downloaded', 'download');
   }
 
   function restoreFromJson(e) {
@@ -3941,9 +4055,9 @@
         applyTheme();
         refreshSheetsCard();
 
-        showToast('Restore Successful', `Imported ${state.transactions.length} transactions`, 'check');
+        showToast('Backup restored', `Imported ${state.transactions.length} transactions`, 'check');
       } catch (err) {
-        alert('Invalid JSON backup file: ' + err.message);
+        alert('That file isn\'t a Budgie backup.');
       }
     };
     reader.readAsText(file);
@@ -4142,7 +4256,7 @@
       renderHistoryFeed();
       renderAnalytics();
       renderCategoryLimitsEditor();
-      showToast('All Cleared', 'Transactions cleared. Ready for real expenses!', 'check');
+      showToast('All cleared', 'Every transaction was deleted', 'check');
     }
 
     // Two taps to clear, so it can't happen by accident
@@ -4163,7 +4277,7 @@
     if (dom.forceUpdateBtn) {
       dom.forceUpdateBtn.addEventListener('click', async () => {
         triggerHaptic(25);
-        showToast('Updating Budgie...', 'Clearing cache and reloading latest version...', 'refresh');
+        showToast('Updating Budgie', 'Loading the latest version', 'refresh');
         try {
           if ('serviceWorker' in navigator) {
             const regs = await navigator.serviceWorker.getRegistrations();
@@ -4194,7 +4308,7 @@
         await navigator.clipboard.writeText(scriptCode);
         showToast('Copied to Clipboard', 'Paste into Extensions > Apps Script in Sheets', 'check');
       } catch (err) {
-        showToast('Copy Note', 'See google-sheets-script.js in repository', 'info');
+        showToast('Couldn\'t copy the script', 'Check your connection and try again', 'info');
       }
     });
 
@@ -4203,7 +4317,7 @@
     });
 
     window.addEventListener('online', () => {
-      showToast('Back Online', 'Flushing offline sync queue...', 'cloud');
+      showToast('Back online', 'Sending your changes to Google Sheets', 'cloud');
       processSyncQueue();
     });
 

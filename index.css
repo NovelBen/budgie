@@ -610,7 +610,7 @@ input:focus, select:focus { outline: none; border-color: var(--accent) !importan
   * { animation: none !important; transition: none !important; }
 }
 
-.hero-btn > span:first-child { white-space: nowrap; }
+@media (max-width: 380px) { .stats strong { font-size: 0.95rem; } }
 .budget-line .row-text small { white-space: normal; }
 
 #paletteChoice { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -623,3 +623,11 @@ input:focus, select:focus { outline: none; border-color: var(--accent) !importan
 .pay-from select { min-width: 0; flex: 1; min-height: 42px; padding-top: 6px; padding-bottom: 6px; }
 #payFromHint { margin-top: 6px; }
 .pot .row-text small { white-space: normal; }
+
+/* Looking ahead in Insights */
+.future-month .js-actual-only, #view-analytics:not(.future-month) .js-future-only { display: none; }
+.future-month .hero-track { visibility: hidden; height: 0; margin: 4px 0; }
+#view-analytics > .stack { margin-top: 24px; }
+#view-analytics > .stack.js-future-only { margin-top: 12px; }
+.stack > * + * { margin-top: 12px; }
+.stack > * + .section-title { margin-top: 24px; }
