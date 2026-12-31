@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css?v=18">
+  <link rel="stylesheet" href="index.css?v=19">
 </head>
 <body>
   <div id="app" class="app-container">
@@ -92,6 +92,11 @@
         </div>
 
         <div class="category-grid" id="categoryGrid" role="radiogroup" aria-label="Category"></div>
+
+        <div>
+          <label class="pay-from hidden" id="payFromRow"><span>Paid from</span><select id="payFromSelect"></select></label>
+          <p class="field-hint" id="payFromHint" aria-live="polite"></p>
+        </div>
 
         <div class="save-bar">
           <button type="button" id="submitExpenseBtn" class="btn primary big" disabled><span id="submitBtnText">Save Expense</span></button>
@@ -199,7 +204,7 @@
         </div>
         <div id="monthCloseCard" class="card accent hidden"></div>
         <div class="stats" id="savingsSummaryGrid">
-          <div><span>In pots</span><strong id="savingsSavedTotal"></strong></div>
+          <div><span>Set aside</span><strong id="savingsSavedTotal"></strong></div>
           <div><span>This month</span><strong id="savingsThisMonth"></strong></div>
           <div><span>Still to move</span><strong id="savingsToMoveTotal"></strong></div>
         </div>
@@ -516,6 +521,11 @@
             <label for="editTxCategory">Category</label>
             <select id="editTxCategory"></select>
           </div>
+          <div class="field" id="editTxPotGroup">
+            <label for="editTxPotSelect">Paid from</label>
+            <select id="editTxPotSelect"></select>
+            <p class="field-hint" id="editTxPotHint" aria-live="polite"></p>
+          </div>
           <div class="field">
             <label for="editTxNote">Note or merchant</label>
             <input type="text" id="editTxNote" maxlength="80">
@@ -648,6 +658,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

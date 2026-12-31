@@ -627,6 +627,7 @@
     }
 
     renderCategoryGrid();
+    renderPayFrom();
   }
 
   function renderPresetsRow(presetValues) {
@@ -706,7 +707,7 @@
       dom.submitExpenseBtn.disabled = false;
       dom.amountDisplayContainer.classList.add('active-typing');
     }
-
+    renderPayFrom();
   }
 
   function renderCategoryGrid() {
@@ -786,11 +787,17 @@
 
     enqueueForSheetSync(newTx);
 
+    const paidPot = isIncome ? null : state.savingsGoals.find(p => p.id === dom.payFromSelect.value);
+    const fromPot = paidPot ? setPotPayment(newTx, paidPot.id) : 0;
+    dom.payFromSelect.value = '';
+
     const actionText = isIncome ? 'Income Logged' : 'Expense Logged';
     const prefix = isIncome ? '+' : '-';
     showToast(
       actionText, 
-      `${prefix}${state.settings.currency}${newTx.amount.toFixed(2)} (${categoryObj.name})`, 
+      fromPot > 0
+        ? `${formatMoney(fromPot)} from ${paidPot.name}${fromPot < newTx.amount ? `, ${formatMoney(newTx.amount - fromPot)} from left to spend` : ''}`
+        : `${prefix}${state.settings.currency}${newTx.amount.toFixed(2)} (${categoryObj.name})`,
       isIncome ? 'dollar' : 'check'
     );
 
@@ -1397,6 +1404,8 @@
     const categoryTotalsById = {};
     const methodTotals = {};
     const reservedSpentById = {};
+    const potPaid = getPotPaidByTx();
+    const potPaidByCategory = {};
 
     (state.transactions || []).forEach(tx => {
       const txDate = parseLocalDate(tx.date || tx.createdAt);
@@ -1408,6 +1417,10 @@
       }
 
       totalMonthSpent += tx.amount;
+      if (potPaid[tx.id]) {
+        const key = tx.categoryId || tx.category;
+        potPaidByCategory[key] = (potPaidByCategory[key] || 0) + potPaid[tx.id];
+      }
       categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + tx.amount;
       if (tx.categoryId) {
         categoryTotalsById[tx.categoryId] = (categoryTotalsById[tx.categoryId] || 0) + tx.amount;
@@ -1444,7 +1457,9 @@
       const unpostedInCat = uncommitted.expenseByCategoryId[cat.id] || 0;
       const limit = cat.budgetLimit || 0;
       // Once a month is over, unspent gas and bill money is no longer held back
-      const leftover = isPastMonth ? 0 : Math.max(0, limit - spent - unpostedInCat);
+      // Costs paid from a pot don't use up the held budget
+      const fromPots = potPaidByCategory[cat.id] || potPaidByCategory[cat.name] || 0;
+      const leftover = isPastMonth ? 0 : Math.max(0, limit - (spent - fromPots) - unpostedInCat);
       leftoverReserved += leftover;
       reservedBreakdown.push({
         id: cat.id,
@@ -1588,6 +1603,7 @@
 
   function renderGlanceBar() {
     renderSavingsNotice();
+    renderPayFrom();
     const metrics = getMonthBudgetModel();
     paintHero(dom.budgetGlanceCard, dom.glanceRemaining, dom.glanceLabel, dom.glanceFill, metrics, 'Left to spend');
     dom.glanceDailyAmount.textContent = describeDaily(metrics);
@@ -1801,7 +1817,8 @@
       .find(c => c.id === tx.categoryId || c.name === tx.category) || { icon: isIncome ? 'dollar' : 'tag', color: '#8B5CF6' };
     const recurring = (tx.note || '').includes('(Recurring)');
     const title = (tx.note || '').replace(' (Recurring)', '').trim() || tx.category;
-    const details = [title !== tx.category && tx.category, recurring ? 'Recurring' : (tx.method || 'Card')].filter(Boolean).join(' · ');
+    const payment = getPotPayment(tx.id);
+    const details = [title !== tx.category && tx.category, recurring ? 'Recurring' : (tx.method || 'Card'), payment && `${payment.pot.name} pot`].filter(Boolean).join(' · ');
     return `
       <button type="button" class="row" data-tx-id="${escapeHtml(tx.id)}">
         <span class="bubble" style="--c: ${cat.color}">${getIconSvg(cat.icon || 'tag')}</span>
@@ -1817,6 +1834,8 @@
 
     const removed = state.transactions.splice(txIndex, 1)[0];
     saveTransactions();
+    const payment = getPotPayment(removed.id);
+    if (payment) setPotPayment(removed, null); // the money goes back in the pot
 
     sendDeleteSync(removed.id);
 
@@ -1825,6 +1844,7 @@
       onClick: () => {
         state.transactions.splice(txIndex, 0, removed);
         saveTransactions();
+        if (payment) setPotPayment(removed, payment.pot.id);
         removed.synced = false;
         enqueueForSheetSync(removed);
         renderHistoryFeed();
@@ -2195,7 +2215,7 @@
       date: localDateStr(),
       month: monthKey,
       amount: roundCents(amount),
-      kind // 'plan' | 'add' | 'out' | 'leftover'
+      kind // 'plan' | 'add' | 'out' | 'leftover' | 'spend'
     });
     pot.savedAmount = roundCents((pot.savedAmount || 0) + amount);
     updatePotCompleted(pot);
@@ -2208,7 +2228,8 @@
       pot.entries = pot.entries.filter(e => e !== existing);
       pot.savedAmount = roundCents(pot.savedAmount - existing.amount);
     }
-    const amount = getPotPlanAmount(pot, monthKey, pot.savedAmount);
+    // Never plan less than has already been spent from it
+    const amount = Math.max(getPotPlanAmount(pot, monthKey, pot.savedAmount), roundCents(-pot.savedAmount));
     if (amount > 0) addPotEntry(pot, amount, 'plan', monthKey);
     updatePotCompleted(pot);
     pot.plannedMonth = monthKey;
@@ -2229,6 +2250,71 @@
   }
 
   // Net amount still to transfer, per real account. Negative means move it back.
+  // Pot payments live in the pot's history, linked to the expense by txId
+  function getPotPayment(txId) {
+    for (const pot of state.savingsGoals) {
+      const entry = pot.entries.find(e => e.kind === 'spend' && e.txId === txId);
+      if (entry) return { pot, entry, amount: -entry.amount };
+    }
+    return null;
+  }
+
+  function getPotPaidByTx() {
+    const paid = {};
+    state.savingsGoals.forEach(p => (p.entries || []).forEach(e => {
+      if (e.kind === 'spend') paid[e.txId] = (paid[e.txId] || 0) - e.amount;
+    }));
+    return paid;
+  }
+
+  // Pay an expense from a pot, or pass no pot to put the money back.
+  // A pot never goes below zero: the rest comes from left to spend.
+  function setPotPayment(tx, potId) {
+    const current = getPotPayment(tx.id);
+    if (current) {
+      current.pot.entries = current.pot.entries.filter(e => e !== current.entry);
+      current.pot.savedAmount = roundCents(current.pot.savedAmount + current.amount);
+      updatePotCompleted(current.pot);
+    }
+    const pot = potId && tx.type !== 'income' ? state.savingsGoals.find(p => p.id === potId) : null;
+    const amount = pot ? roundCents(Math.min(tx.amount, pot.savedAmount)) : 0;
+    if (amount > 0) {
+      addPotEntry(pot, -amount, 'spend', tx.date.slice(0, 7));
+      Object.assign(pot.entries[pot.entries.length - 1], { txId: tx.id, date: tx.date });
+    }
+    if (current || amount > 0) saveSavingsGoals();
+    return amount;
+  }
+
+  // Fill a "Paid from" list. An expense being edited can reuse what it already took.
+  function fillPotSelect(select, hint, amount, chosen, txId) {
+    const payment = txId ? getPotPayment(txId) : null;
+    const balance = (p) => roundCents(p.savedAmount + (payment && payment.pot === p ? payment.amount : 0));
+    const pots = state.savingsGoals.filter(p => balance(p) > 0);
+    const pot = pots.find(p => p.id === chosen);
+    select.innerHTML = '<option value="">Left to spend</option>' + pots.map(p =>
+      `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${formatMoney(balance(p))})</option>`).join('');
+    select.value = pot ? pot.id : '';
+    const short = pot ? roundCents(amount - balance(pot)) : 0;
+    hint.textContent = short > 0
+      ? `${pot.name} covers ${formatMoney(balance(pot))}. The other ${formatMoney(short)} comes from left to spend.`
+      : '';
+    return pots.length > 0;
+  }
+
+  function renderPayFrom() {
+    const amount = parseFloat(state.currentAmountStr) || 0;
+    const hasPots = fillPotSelect(dom.payFromSelect, dom.payFromHint, amount, dom.payFromSelect.value);
+    const show = hasPots && state.entryMode !== 'income';
+    dom.payFromRow.classList.toggle('hidden', !show);
+    if (!show) dom.payFromHint.textContent = '';
+  }
+
+  function renderEditPayFrom(chosen) {
+    const hasPots = fillPotSelect(dom.editTxPotSelect, dom.editTxPotHint, parseFloat(dom.editTxAmount.value) || 0, chosen, dom.editTxId.value);
+    dom.editTxPotGroup.classList.toggle('hidden', !hasPots || editTxType === 'income');
+  }
+
   function getAmountsToMove() {
     const byAccount = {};
     state.savingsGoals.forEach(p => {
@@ -2455,9 +2541,9 @@
             <span class="bubble" style="--c: ${pot.color || '#10B981'}">${getIconSvg(pot.icon || 'dollar')}</span>
             <span class="row-text">
               <strong>${escapeHtml(pot.name)}</strong>
-              <small>${escapeHtml(pot.account || DEFAULT_POT_ACCOUNT)}${pot.isDefault ? ' · gets leftovers' : ''}</small>
+              <small>${escapeHtml(pot.account || DEFAULT_POT_ACCOUNT)}${pot.isDefault ? ' · gets unspent money' : ''}</small>
             </span>
-            <span class="row-end"><strong>${formatMoney(pot.savedAmount)}</strong>${target > 0 ? `<small>of ${formatMoney(target)}</small>` : ''}</span>
+            <span class="row-end"><strong>${formatMoney(pot.savedAmount)}</strong>${target > 0 ? `<small>of ${formatMoney(target)} goal</small>` : ''}</span>
           </div>
           ${target > 0 ? `<div class="meter" style="--c: ${pot.color || '#10B981'}"><div style="width: ${percent}%"></div></div>` : ''}
           <div class="pot-foot">
@@ -2526,6 +2612,9 @@
       if (c.getAttribute('data-edit-method') === editTxMethod) c.classList.add('active');
     });
 
+    const payment = getPotPayment(tx.id);
+    renderEditPayFrom(payment ? payment.pot.id : '');
+
     dom.editTxModal.classList.remove('hidden');
   }
 
@@ -2556,6 +2645,7 @@
           chip.classList.add('active');
           editTxType = chip.getAttribute('data-edit-type');
           populateEditCategories();
+          renderEditPayFrom(dom.editTxPotSelect.value);
         });
       });
     }
@@ -2571,6 +2661,9 @@
         });
       });
     }
+
+    dom.editTxPotSelect.addEventListener('change', () => renderEditPayFrom(dom.editTxPotSelect.value));
+    dom.editTxAmount.addEventListener('input', () => renderEditPayFrom(dom.editTxPotSelect.value));
 
     // Save button
     if (dom.saveEditTxBtn) {
@@ -2597,6 +2690,10 @@
     const catList = isIncome ? state.incomeCategories : state.categories;
     const categoryObj = catList.find(c => c.id === dom.editTxCategory.value) || catList[0];
 
+    const payment = getPotPayment(tx.id);
+    const potId = isIncome ? '' : dom.editTxPotSelect.value;
+    const potChanged = potId !== (payment ? payment.pot.id : '') || (payment && newAmount !== tx.amount);
+
     // Update transaction
     tx.type = editTxType;
     tx.amount = parseFloat(newAmount.toFixed(2));
@@ -2609,6 +2706,12 @@
     tx.synced = false;
 
     saveTransactions();
+    if (potChanged) {
+      setPotPayment(tx, potId);
+    } else if (payment) {
+      Object.assign(payment.entry, { date: tx.date, month: tx.date.slice(0, 7) });
+      saveSavingsGoals();
+    }
 
     // Sync: update in Google Sheets
     sendUpdateSync(tx);
@@ -2838,7 +2941,12 @@
     });
 
     // Add or take out
-    const ENTRY_LABELS = { plan: 'Monthly amount', add: 'Added', out: 'Taken out', leftover: 'Leftover' };
+    const ENTRY_LABELS = { plan: 'Monthly amount', add: 'Added', out: 'Taken out', leftover: 'Leftover', spend: 'Paid' };
+
+    function describePotEntry(entry) {
+      const tx = entry.kind === 'spend' && state.transactions.find(t => t.id === entry.txId);
+      return tx ? `Paid ${escapeHtml(tx.note || tx.category)}` : (ENTRY_LABELS[entry.kind] || 'Change');
+    }
 
     function openContributeModal(pot) {
       triggerHaptic(15);
@@ -2855,7 +2963,7 @@
       const recent = pot.entries.slice(-5).reverse();
       dom.potEntriesList.innerHTML = recent.map(en => `
         <div class="pot-entry">
-          <span>${ENTRY_LABELS[en.kind] || 'Change'}, ${formatDateFriendly(en.date)}</span>
+          <span>${describePotEntry(en)}, ${formatDateFriendly(en.date)}</span>
           <span>${en.amount < 0 ? '-' : '+'}${formatMoney(en.amount)}</span>
         </div>`).join('');
       dom.potEntriesGroup.classList.toggle('hidden', recent.length === 0);
@@ -3970,6 +4078,7 @@
     renderPresetsRow([5, 10, 20, 50]);
 
     dom.submitExpenseBtn.addEventListener('click', saveCurrentExpense);
+    dom.payFromSelect.addEventListener('change', renderPayFrom);
 
     dom.methodChips.querySelectorAll('.method-chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -4023,6 +4132,7 @@
     dom.importJsonInput.addEventListener('change', restoreFromJson);
 
     function clearAllTransactionsAction() {
+      state.transactions.forEach(tx => setPotPayment(tx, null));
       state.transactions = [];
       saveTransactions();
       sendClearAllSync();

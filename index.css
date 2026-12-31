@@ -616,3 +616,10 @@ input:focus, select:focus { outline: none; border-color: var(--accent) !importan
 #paletteChoice { display: grid; grid-template-columns: repeat(3, 1fr); }
 #paletteChoice button { display: flex; align-items: center; justify-content: center; gap: 7px; }
 #paletteChoice button::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); }
+
+/* Pay from a pot */
+.pay-from { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; }
+.pay-from span { flex: none; color: var(--ink-2); }
+.pay-from select { min-width: 0; flex: 1; min-height: 42px; padding-top: 6px; padding-bottom: 6px; }
+#payFromHint { margin-top: 6px; }
+.pot .row-text small { white-space: normal; }
